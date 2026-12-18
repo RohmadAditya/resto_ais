@@ -1,0 +1,141 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\MenuCategoryController;
+use App\Http\Controllers\MenuItemController;
+use App\Http\Controllers\ModulePlaceholderController;
+use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\RestaurantSettingController;
+use App\Http\Controllers\SupplierController;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return Auth::check()
+        ? redirect(Auth::user()->defaultRoute())
+        : redirect()->route('login');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+});
+
+Route::middleware(['auth', 'role'])->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/profil', [AuthController::class, 'profile'])->name('profile.index');
+    Route::put('/profil/password', [AuthController::class, 'updatePassword'])->middleware('idempotent')->name('profile.password');
+
+    // 1. Dashboard (Owner, Supervisor)
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->middleware('role:owner,supervisor')
+        ->name('dashboard');
+
+    // 2. Kasir & Penjualan (Placeholder Fase 2)
+    Route::get('/pos', fn () => app(ModulePlaceholderController::class)->show('Kasir (POS)', 'Fase 2', 'Antarmuka POS prasmanan & mini café dengan sinkronisasi stok real-time, PB1 otomatis, dan cetak struk thermal.'))
+        ->middleware('role:owner,supervisor,kasir')
+        ->name('pos.index');
+    Route::get('/riwayat-transaksi', fn () => app(ModulePlaceholderController::class)->show('Riwayat Transaksi & Void', 'Fase 2', 'Daftar transaksi POS, cetak ulang struk, serta fitur Void (khusus Owner & Supervisor).'))
+        ->middleware('role:owner,supervisor,kasir')
+        ->name('pos.history');
+
+    // 3. Stok & Pembelian (Placeholder Fase 2)
+    Route::get('/pembelian', fn () => app(ModulePlaceholderController::class)->show('Barang Datang (Pembelian)', 'Fase 2', 'Pencatatan penerimaan barang dari supplier berstatus lunas yang otomatis masuk ke biaya operasional.'))
+        ->middleware('role:owner,supervisor,gudang')
+        ->name('purchases.index');
+    Route::get('/stok-porsi', fn () => app(ModulePlaceholderController::class)->show('Stok Porsi Menu', 'Fase 2', 'Manajemen stok porsi hidangan prasmanan matang (restock & koreksi fisik) dengan peringatan batas minimum.'))
+        ->middleware('role:owner,supervisor,gudang')
+        ->name('stok-porsi.index');
+    Route::get('/waste', fn () => app(ModulePlaceholderController::class)->show('Barang Rusak / Basi (Waste)', 'Fase 2', 'Pencatatan makanan basi/rusak yang mengurangi stok porsi dan menghitung estimasi kerugian berdasarkan harga jual.'))
+        ->middleware('role:owner,supervisor,gudang')
+        ->name('waste.index');
+
+    // 4. Reservasi & Event (Placeholder Fase 3)
+    Route::get('/reservasi', fn () => app(ModulePlaceholderController::class)->show('Daftar & Jadwal Reservasi', 'Fase 3', 'Pendaftaran pesanan acara (Wedding, Arisan, Meeting) terpisah dari omzet & stok harian POS.'))
+        ->middleware('role:owner,supervisor,pelayan')
+        ->name('reservasi.index');
+    Route::get('/reservasi/pembayaran', fn () => app(ModulePlaceholderController::class)->show('Pembayaran, Pelunasan & Refund', 'Fase 3', 'Pengawasan piutang DP, pelunasan, dan refund pembatalan acara. Pelayan memiliki akses lihat status (Read-Only).'))
+        ->middleware('role:owner,supervisor,pelayan')
+        ->name('reservasi.payments');
+    Route::get('/reservasi/laporan', fn () => app(ModulePlaceholderController::class)->show('Laporan Reservasi', 'Fase 3', 'Analisis omzet event, kontribusi kategori acara, dan pemantauan jatuh tempo pelunasan.'))
+        ->middleware('role:owner,supervisor')
+        ->name('reservasi.report');
+
+    // 5. SDM & Payroll (Placeholder Fase 4)
+    Route::get('/absensi', fn () => app(ModulePlaceholderController::class)->show('Absensi Harian', 'Fase 4', 'Presensi Clock-In & Clock-Out mandiri via kamera swafoto (WebRTC) dan validasi radius GPS multi-shift.'))
+        ->name('absensi.index');
+    Route::get('/rekap-kehadiran', fn () => app(ModulePlaceholderController::class)->show('Rekap Kehadiran & Lembur', 'Fase 4', 'Monitoring log presensi seluruh staf, koreksi shift, serta input/persetujuan jam lembur manual.'))
+        ->middleware('role:owner,supervisor')
+        ->name('absensi.recap');
+    Route::get('/payroll', fn () => app(ModulePlaceholderController::class)->show('Payroll & Slip Gaji', 'Fase 4', 'Kalkulasi gaji otomatis berbasis kehadiran & lembur disetujui serta penerbitan slip gaji.'))
+        ->middleware('role:owner')
+        ->name('payroll.index');
+    Route::get('/komponen-gaji', fn () => app(ModulePlaceholderController::class)->show('Pengaturan Komponen Gaji', 'Fase 4', 'Konfigurasi formula dinamis tunjangan makan, transport, lembur, dan penalti keterlambatan.'))
+        ->middleware('role:owner')
+        ->name('payroll.components');
+
+    // 6. Laporan & Keuangan (Placeholder Fase 5)
+    Route::get('/pusat-laporan', fn () => app(ModulePlaceholderController::class)->show('Pusat Laporan', 'Fase 5', 'Hub laporan berbasis grid card (7 kartu untuk Owner, 4 kartu operasional untuk Supervisor) dengan fitur Ekspor Laporan.'))
+        ->middleware('role:owner,supervisor')
+        ->name('reports.index');
+
+    // 7. Master Data (Fase 1 - 3 Halaman CRUD Terpisah)
+    Route::prefix('master')->name('master.')->group(function () {
+        // Kategori Menu (Owner, Supervisor)
+        Route::middleware('role:owner,supervisor')->group(function () {
+            Route::get('/kategori-menu', [MenuCategoryController::class, 'index'])->name('categories.index');
+            Route::get('/kategori-menu/tambah', [MenuCategoryController::class, 'create'])->name('categories.create');
+            Route::post('/kategori-menu', [MenuCategoryController::class, 'store'])->middleware('idempotent')->name('categories.store');
+            Route::get('/kategori-menu/{category}/edit', [MenuCategoryController::class, 'edit'])->name('categories.edit');
+            Route::put('/kategori-menu/{category}', [MenuCategoryController::class, 'update'])->middleware('idempotent')->name('categories.update');
+            Route::delete('/kategori-menu/{category}', [MenuCategoryController::class, 'destroy'])->middleware('idempotent')->name('categories.destroy');
+
+            // Menu & Paket (Owner, Supervisor)
+            Route::get('/menu-paket', [MenuItemController::class, 'index'])->name('menus.index');
+            Route::get('/menu-paket/tambah', [MenuItemController::class, 'create'])->name('menus.create');
+            Route::post('/menu-paket', [MenuItemController::class, 'store'])->middleware('idempotent')->name('menus.store');
+            Route::get('/menu-paket/{menu}/edit', [MenuItemController::class, 'edit'])->name('menus.edit');
+            Route::put('/menu-paket/{menu}', [MenuItemController::class, 'update'])->middleware('idempotent')->name('menus.update');
+            Route::delete('/menu-paket/{menu}', [MenuItemController::class, 'destroy'])->middleware('idempotent')->name('menus.destroy');
+        });
+
+        // Data Supplier (Owner, Supervisor, Gudang)
+        Route::middleware('role:owner,supervisor,gudang')->group(function () {
+            Route::get('/supplier', [SupplierController::class, 'index'])->name('suppliers.index');
+            Route::get('/supplier/tambah', [SupplierController::class, 'create'])->name('suppliers.create');
+            Route::post('/supplier', [SupplierController::class, 'store'])->middleware('idempotent')->name('suppliers.store');
+            Route::get('/supplier/{supplier}/edit', [SupplierController::class, 'edit'])->name('suppliers.edit');
+            Route::put('/supplier/{supplier}', [SupplierController::class, 'update'])->middleware('idempotent')->name('suppliers.update');
+            Route::delete('/supplier/{supplier}', [SupplierController::class, 'destroy'])->middleware('idempotent')->name('suppliers.destroy');
+        });
+
+        // Metode Pembayaran & Pegawai (Khusus Owner)
+        Route::middleware('role:owner')->group(function () {
+            Route::get('/metode-pembayaran', [PaymentMethodController::class, 'index'])->name('payment-methods.index');
+            Route::get('/metode-pembayaran/tambah', [PaymentMethodController::class, 'create'])->name('payment-methods.create');
+            Route::post('/metode-pembayaran', [PaymentMethodController::class, 'store'])->middleware('idempotent')->name('payment-methods.store');
+            Route::get('/metode-pembayaran/{paymentMethod}/edit', [PaymentMethodController::class, 'edit'])->name('payment-methods.edit');
+            Route::put('/metode-pembayaran/{paymentMethod}', [PaymentMethodController::class, 'update'])->middleware('idempotent')->name('payment-methods.update');
+            Route::delete('/metode-pembayaran/{paymentMethod}', [PaymentMethodController::class, 'destroy'])->middleware('idempotent')->name('payment-methods.destroy');
+
+            Route::get('/pegawai', [EmployeeController::class, 'index'])->name('employees.index');
+            Route::get('/pegawai/tambah', [EmployeeController::class, 'create'])->name('employees.create');
+            Route::post('/pegawai', [EmployeeController::class, 'store'])->middleware('idempotent')->name('employees.store');
+            Route::get('/pegawai/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
+            Route::put('/pegawai/{employee}', [EmployeeController::class, 'update'])->middleware('idempotent')->name('employees.update');
+            Route::put('/pegawai/{employee}/reset-password', [EmployeeController::class, 'resetPassword'])->middleware('idempotent')->name('employees.reset-password');
+            Route::delete('/pegawai/{employee}', [EmployeeController::class, 'destroy'])->middleware('idempotent')->name('employees.destroy');
+        });
+    });
+
+    // 8. Pengaturan Resto (Khusus Owner)
+    Route::middleware('role:owner')->prefix('pengaturan')->name('settings.')->group(function () {
+        Route::get('/resto', [RestaurantSettingController::class, 'edit'])->name('resto.edit');
+        Route::put('/resto', [RestaurantSettingController::class, 'update'])->middleware('idempotent')->name('resto.update');
+        Route::post('/shifts', [RestaurantSettingController::class, 'storeShift'])->middleware('idempotent')->name('shifts.store');
+        Route::put('/shifts/{shift}', [RestaurantSettingController::class, 'updateShift'])->middleware('idempotent')->name('shifts.update');
+        Route::delete('/shifts/{shift}', [RestaurantSettingController::class, 'destroyShift'])->middleware('idempotent')->name('shifts.destroy');
+    });
+});
