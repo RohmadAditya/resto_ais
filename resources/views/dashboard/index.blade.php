@@ -32,9 +32,9 @@
                     &#8599;
                 </a>
             </div>
-            <div class="text-2xl font-bold tracking-tight mt-3 tabular-nums">Rp 0</div>
+            <div class="text-2xl font-bold tracking-tight mt-3 tabular-nums">Rp {{ number_format($todayPosOmzet, 0, ',', '.') }}</div>
             <div class="mt-3 inline-flex items-center gap-1 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
-                <span>&#8593; Siap Integrasi POS (Fase 2)</span>
+                <span>{{ $todayPosCount }} Transaksi POS Hari Ini</span>
             </div>
         </div>
 
@@ -90,7 +90,7 @@
             <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
                 <div>
                     <div class="text-sm font-semibold text-slate-900">Tren Pendapatan Kasir</div>
-                    <div class="text-xl font-bold text-slate-900 mt-1 tabular-nums">Rp 16.890.000 <span class="text-xs font-normal text-slate-400">(Proyeksi 7 Hari)</span></div>
+                    <div class="text-xl font-bold text-slate-900 mt-1 tabular-nums">Rp {{ number_format($sevenDayTotal, 0, ',', '.') }} <span class="text-xs font-normal text-slate-400">(7 Hari Terakhir)</span></div>
                 </div>
                 <div class="inline-flex items-center rounded-full bg-slate-100 p-1 text-xs">
                     <button @click="range = '1d'" :class="range === '1d' ? 'bg-[#1E1B4B] text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1 rounded-full font-medium transition-colors">Hari Ini</button>

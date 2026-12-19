@@ -1,0 +1,63 @@
+@extends('layouts.app')
+
+@section('title', 'Catat Barang Datang')
+@section('breadcrumb', 'Stok & Pembelian / Barang Datang / Tambah')
+
+@section('content')
+<div class="max-w-2xl space-y-5">
+    <div>
+        <div class="text-xs text-slate-400 mb-1"><a href="{{ route('purchases.index') }}" class="hover:text-[#1E1B4B]">Barang Datang</a> / Tambah</div>
+        <h1 class="text-2xl font-bold text-slate-900">Catat Barang Datang (Lunas)</h1>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs">
+        <form method="POST" action="{{ route('purchases.store') }}" class="space-y-4">
+            @csrf
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Supplier <span class="text-rose-500">*</span></label>
+                    <select name="supplier_id" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1E1B4B] focus:outline-none">
+                        @foreach ($suppliers as $sup)
+                            <option value="{{ $sup->id }}" @selected(old('supplier_id') == $sup->id)>{{ $sup->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Penerimaan <span class="text-rose-500">*</span></label>
+                    <input type="date" name="purchase_date" value="{{ old('purchase_date', date('Y-m-d')) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1E1B4B] focus:outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Bahan / Barang <span class="text-rose-500">*</span></label>
+                <input type="text" name="item_name" value="{{ old('item_name') }}" placeholder="Misal: Daging Sapi Segar, Beras Pandan Wangi" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1E1B4B] focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kuantitas <span class="text-rose-500">*</span></label>
+                    <input type="number" step="0.01" min="0.01" name="quantity" value="{{ old('quantity') }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1E1B4B] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Satuan <span class="text-rose-500">*</span></label>
+                    <input type="text" name="unit" value="{{ old('unit', 'kg') }}" placeholder="kg / ikat / dus" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1E1B4B] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Total Biaya Faktur (Rp) <span class="text-rose-500">*</span></label>
+                    <input type="number" min="0" name="total_cost" value="{{ old('total_cost', 0) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1E1B4B] focus:outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Penerimaan</label>
+                <textarea name="notes" rows="2" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1E1B4B] focus:outline-none">{{ old('notes') }}</textarea>
+            </div>
+
+            <div class="pt-4 flex items-center gap-3">
+                <button type="submit" data-loading-text="Menyimpan..." class="rounded-xl bg-[#1E1B4B] hover:bg-[#27245C] text-white px-5 py-2.5 text-sm font-semibold transition-colors">Simpan (Lunas)</button>
+                <a href="{{ route('purchases.index') }}" class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection

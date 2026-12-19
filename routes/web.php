@@ -33,24 +33,36 @@ Route::middleware(['auth', 'role'])->group(function () {
         ->middleware('role:owner,supervisor')
         ->name('dashboard');
 
-    // 2. Kasir & Penjualan (Placeholder Fase 2)
-    Route::get('/pos', fn () => app(ModulePlaceholderController::class)->show('Kasir (POS)', 'Fase 2', 'Antarmuka POS prasmanan & mini café dengan sinkronisasi stok real-time, PB1 otomatis, dan cetak struk thermal.'))
-        ->middleware('role:owner,supervisor,kasir')
-        ->name('pos.index');
-    Route::get('/riwayat-transaksi', fn () => app(ModulePlaceholderController::class)->show('Riwayat Transaksi & Void', 'Fase 2', 'Daftar transaksi POS, cetak ulang struk, serta fitur Void (khusus Owner & Supervisor).'))
-        ->middleware('role:owner,supervisor,kasir')
-        ->name('pos.history');
+    // 2. Kasir & Penjualan (Fase 2)
+    Route::middleware('role:owner,supervisor,kasir')->group(function () {
+        Route::get('/pos', [\App\Http\Controllers\PosController::class, 'index'])->name('pos.index');
+        Route::get('/pos/stock-sync', [\App\Http\Controllers\PosController::class, 'stockSync'])->name('pos.stock-sync');
+        Route::post('/pos/checkout', [\App\Http\Controllers\PosController::class, 'checkout'])->middleware('idempotent')->name('pos.checkout');
+        Route::get('/pos/{transaction}/receipt', [\App\Http\Controllers\PosController::class, 'receipt'])->name('pos.receipt');
 
-    // 3. Stok & Pembelian (Placeholder Fase 2)
-    Route::get('/pembelian', fn () => app(ModulePlaceholderController::class)->show('Barang Datang (Pembelian)', 'Fase 2', 'Pencatatan penerimaan barang dari supplier berstatus lunas yang otomatis masuk ke biaya operasional.'))
-        ->middleware('role:owner,supervisor,gudang')
-        ->name('purchases.index');
-    Route::get('/stok-porsi', fn () => app(ModulePlaceholderController::class)->show('Stok Porsi Menu', 'Fase 2', 'Manajemen stok porsi hidangan prasmanan matang (restock & koreksi fisik) dengan peringatan batas minimum.'))
-        ->middleware('role:owner,supervisor,gudang')
-        ->name('stok-porsi.index');
-    Route::get('/waste', fn () => app(ModulePlaceholderController::class)->show('Barang Rusak / Basi (Waste)', 'Fase 2', 'Pencatatan makanan basi/rusak yang mengurangi stok porsi dan menghitung estimasi kerugian berdasarkan harga jual.'))
-        ->middleware('role:owner,supervisor,gudang')
-        ->name('waste.index');
+        Route::get('/riwayat-transaksi', [\App\Http\Controllers\PosHistoryController::class, 'index'])->name('pos.history');
+    });
+
+    Route::post('/riwayat-transaksi/{transaction}/void', [\App\Http\Controllers\PosHistoryController::class, 'void'])
+        ->middleware(['role:owner,supervisor', 'idempotent'])
+        ->name('pos.void');
+
+    // 3. Stok & Pembelian (Fase 2)
+    Route::middleware('role:owner,supervisor,gudang')->group(function () {
+        Route::get('/pembelian', [\App\Http\Controllers\PurchaseController::class, 'index'])->name('purchases.index');
+        Route::get('/pembelian/tambah', [\App\Http\Controllers\PurchaseController::class, 'create'])->name('purchases.create');
+        Route::post('/pembelian', [\App\Http\Controllers\PurchaseController::class, 'store'])->middleware('idempotent')->name('purchases.store');
+        Route::get('/pembelian/{purchase}/edit', [\App\Http\Controllers\PurchaseController::class, 'edit'])->name('purchases.edit');
+        Route::put('/pembelian/{purchase}', [\App\Http\Controllers\PurchaseController::class, 'update'])->middleware('idempotent')->name('purchases.update');
+        Route::delete('/pembelian/{purchase}', [\App\Http\Controllers\PurchaseController::class, 'destroy'])->middleware('idempotent')->name('purchases.destroy');
+
+        Route::get('/stok-porsi', [\App\Http\Controllers\PortionStockController::class, 'index'])->name('stok-porsi.index');
+        Route::post('/stok-porsi/{menu}/adjust', [\App\Http\Controllers\PortionStockController::class, 'adjust'])->middleware('idempotent')->name('stok-porsi.adjust');
+
+        Route::get('/waste', [\App\Http\Controllers\WasteController::class, 'index'])->name('waste.index');
+        Route::get('/waste/tambah', [\App\Http\Controllers\WasteController::class, 'create'])->name('waste.create');
+        Route::post('/waste', [\App\Http\Controllers\WasteController::class, 'store'])->middleware('idempotent')->name('waste.store');
+    });
 
     // 4. Reservasi & Event (Placeholder Fase 3)
     Route::get('/reservasi', fn () => app(ModulePlaceholderController::class)->show('Daftar & Jadwal Reservasi', 'Fase 3', 'Pendaftaran pesanan acara (Wedding, Arisan, Meeting) terpisah dari omzet & stok harian POS.'))

@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\MenuItem;
 use App\Models\PaymentMethod;
+use App\Models\PosTransaction;
 use App\Models\RestaurantSetting;
 use App\Models\Supplier;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -32,9 +34,28 @@ class DashboardController extends Controller
         $activeSuppliersCount = Supplier::where('is_active', true)->count();
         $setting = RestaurantSetting::current();
 
-        // Data seri grafik tren pendapatan kasir (disiapkan untuk integrasi data POS Fase 2)
-        $chartLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-        $chartValues = [1850000, 2420000, 3150000, 2100000, 2980000, 2650000, 1740000];
+        $todayPosOmzet = (float) PosTransaction::whereDate('created_at', today())
+            ->where('status', 'completed')
+            ->sum('grand_total');
+
+        $todayPosCount = PosTransaction::whereDate('created_at', today())
+            ->where('status', 'completed')
+            ->count();
+
+        // Grafik tren pendapatan kasir 7 hari terakhir (riil dari MySQL)
+        $chartLabels = [];
+        $chartValues = [];
+        $sevenDayTotal = 0;
+
+        for ($i = 6; $i >= 0; $i--) {
+            $date = Carbon::today()->subDays($i);
+            $dayTotal = (float) PosTransaction::whereDate('created_at', $date)
+                ->where('status', 'completed')
+                ->sum('grand_total');
+            $chartLabels[] = $date->translatedFormat('D');
+            $chartValues[] = $dayTotal;
+            $sevenDayTotal += $dayTotal;
+        }
 
         return view('dashboard.index', [
             'setting' => $setting,
@@ -44,6 +65,9 @@ class DashboardController extends Controller
             'activeStaffCount' => $activeStaffCount,
             'activePaymentMethods' => $activePaymentMethods,
             'activeSuppliersCount' => $activeSuppliersCount,
+            'todayPosOmzet' => $todayPosOmzet,
+            'todayPosCount' => $todayPosCount,
+            'sevenDayTotal' => $sevenDayTotal,
             'chartLabels' => $chartLabels,
             'chartValues' => $chartValues,
         ]);
