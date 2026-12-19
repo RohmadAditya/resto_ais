@@ -38,7 +38,11 @@ class PosHistoryController extends Controller
                     ? '<span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">Selesai</span>'
                     : '<span class="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700" title="'.e($tx->void_reason ?? '').'">Void</span>')
                 ->addColumn('action', function (PosTransaction $tx) use ($canVoid) {
-                    $html = '<a href="'.e(route('pos.receipt', $tx)).'" class="inline-flex items-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 font-semibold">Cetak Struk</a>';
+                    $receiptPayload = e(json_encode([
+                        'url' => route('pos.receipt', $tx),
+                        'title' => 'Struk '.$tx->transaction_code,
+                    ]));
+                    $html = '<button type="button" data-open-receipt="'.$receiptPayload.'" class="inline-flex items-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 font-semibold cursor-pointer">Cetak Struk</button>';
                     if ($tx->status === 'completed' && $canVoid) {
                         $payload = e(json_encode([
                             'code' => $tx->transaction_code,

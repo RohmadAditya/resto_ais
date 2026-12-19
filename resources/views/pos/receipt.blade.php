@@ -28,6 +28,12 @@
         .btn { padding: 8px 14px; border-radius: 8px; border: 0; cursor: pointer; font-size: 12px; font-weight: 600; text-decoration: none; }
         .btn-primary { background: #5D3A1A; color: #fff; }
         .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+        @if (request()->boolean('modal'))
+            * { box-sizing: border-box; }
+            html, body { background: #fff; margin: 0; padding: 0; }
+            body { padding: 16px 20px; }
+            .receipt-wrapper { box-shadow: none; padding: 0; width: 100%; max-width: {{ $setting->receipt_paper_width === '58mm' ? '58mm' : '80mm' }}; margin: 0 auto; }
+        @endif
         @media print {
             body { background: #fff; padding: 0; }
             .actions { display: none; }
@@ -36,10 +42,12 @@
     </style>
 </head>
 <body>
-    <div class="actions">
-        <button onclick="window.print()" class="btn btn-primary">Cetak Struk (LAN/Wi-Fi / Print)</button>
-        <a href="{{ route('pos.index') }}" class="btn btn-outline">&larr; Kembali ke POS</a>
-    </div>
+    @unless (request()->boolean('modal'))
+        <div class="actions">
+            <button onclick="window.print()" class="btn btn-primary">Cetak Struk (LAN/Wi-Fi / Print)</button>
+            <a href="{{ route('pos.index') }}" class="btn btn-outline">&larr; Kembali ke POS</a>
+        </div>
+    @endunless
 
     <div class="receipt-wrapper">
         <div class="center" style="margin-bottom: 6px;">

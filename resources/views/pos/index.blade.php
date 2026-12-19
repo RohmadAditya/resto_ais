@@ -450,7 +450,14 @@ function posApp(config) {
 
                 this.clearCart();
                 this.idempotencyKey = null;
-                window.location.href = data.receipt_url;
+                this.isSubmitting = false;
+                await this.syncStock();
+                window.dispatchEvent(new CustomEvent('open-receipt-modal', {
+                    detail: {
+                        url: data.receipt_url,
+                        title: data.transaction_code ? 'Struk ' + data.transaction_code : 'Struk Transaksi',
+                    }
+                }));
             } catch (err) {
                 this.checkoutError = 'Gangguan jaringan. Silakan periksa koneksi lalu coba lagi.';
                 this.isSubmitting = false;

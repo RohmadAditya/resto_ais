@@ -63,6 +63,7 @@
         </div>
     </div>
 
+    @include('components.receipt-modal')
     @stack('scripts')
 </body>
 </html>

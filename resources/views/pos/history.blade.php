@@ -93,6 +93,11 @@ document.addEventListener('DOMContentLoaded', () => {
     window.bindDataTableFilters(table, '.dt-filter', '#filter-reset');
 
     document.addEventListener('click', (e) => {
+        const receiptBtn = e.target.closest('[data-open-receipt]');
+        if (receiptBtn) {
+            window.dispatchEvent(new CustomEvent('open-receipt-modal', { detail: JSON.parse(receiptBtn.dataset.openReceipt) }));
+            return;
+        }
         const btn = e.target.closest('[data-open-void]');
         if (!btn) return;
         const detail = JSON.parse(btn.dataset.openVoid);
