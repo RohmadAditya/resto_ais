@@ -6,41 +6,82 @@ use App\Models\AuditLog;
 use App\Models\MenuCategory;
 use App\Models\MenuItem;
 use App\Models\StockMovementWaste;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
 
 class PortionStockController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
-        $query = MenuItem::with('category')
-            ->where('type', 'single_portion')
-            ->where('is_active', true);
+        if ($request->ajax()) {
+            $query = MenuItem::with('category')
+                ->where('type', 'single_portion')
+                ->where('is_active', true)
+                ->select('menu_items.*');
 
-        if ($search = $request->string('search')->trim()->toString()) {
-            $query->where('name', 'like', "%{$search}%");
+            if ($request->filled('category_id')) {
+                $query->where('category_id', $request->integer('category_id'));
+            }
+
+            if ($request->boolean('low_only')) {
+                $query->whereColumn('stock_qty', '<=', 'low_stock_threshold');
+            }
+
+            return DataTables::eloquent($query)
+                ->editColumn('code', fn (MenuItem $m) => '<span class="font-mono text-slate-500">'.e($m->code).'</span>')
+                ->editColumn('name', fn (MenuItem $m) => '<span class="font-semibold text-slate-800">'.e($m->name).'</span>')
+                ->addColumn('category_name', fn (MenuItem $m) => '<span class="text-slate-600">'.e($m->category?->name ?? '-').'</span>')
+                ->editColumn('stock_qty', fn (MenuItem $m) => '<span class="font-bold tabular-nums text-slate-900">'.e($m->stock_qty).' porsi</span>')
+                ->editColumn('low_stock_threshold', fn (MenuItem $m) => '<span class="tabular-nums text-slate-500">'.e($m->low_stock_threshold).'</span>')
+                ->addColumn('stock_status', function (MenuItem $m) {
+                    if ($m->stock_qty <= 0) {
+                        return '<span class="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">Habis</span>';
+                    }
+                    if ($m->isLowStock()) {
+                        return '<span class="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">Menipis</span>';
+                    }
+
+                    return '<span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">Tersedia</span>';
+                })
+                ->addColumn('action', function (MenuItem $m) {
+                    $restockPayload = e(json_encode([
+                        'name' => $m->name,
+                        'stock' => (int) $m->stock_qty,
+                        'actionType' => 'restock',
+                        'url' => route('stok-porsi.adjust', $m),
+                    ]));
+                    $adjustPayload = e(json_encode([
+                        'name' => $m->name,
+                        'stock' => (int) $m->stock_qty,
+                        'actionType' => 'adjustment',
+                        'url' => route('stok-porsi.adjust', $m),
+                    ]));
+
+                    return '<div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">'
+                        .'<button type="button" data-open-stock="'.$restockPayload.'" class="inline-flex items-center rounded-lg bg-[#5D3A1A] hover:bg-[#442911] text-white px-3 py-1.5 font-semibold">+ Restock</button>'
+                        .'<button type="button" data-open-stock="'.$adjustPayload.'" class="inline-flex items-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 font-semibold">Koreksi</button>'
+                        .'</div>';
+                })
+                ->filterColumn('category_name', function ($query, $keyword) {
+                    $query->whereHas('category', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
+                })
+                ->rawColumns(['code', 'name', 'category_name', 'stock_qty', 'low_stock_threshold', 'stock_status', 'action'])
+                ->toJson();
         }
 
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->integer('category_id'));
-        }
-
-        if ($request->boolean('low_only')) {
-            $query->whereColumn('stock_qty', '<=', 'low_stock_threshold');
-        }
-
-        $items = $query->orderBy('stock_qty')->orderBy('name')->paginate(12)->withQueryString();
         $categories = MenuCategory::where('is_active', true)->orderBy('sort_order')->get();
         $recentMovements = StockMovementWaste::with(['menuItem', 'creator'])
             ->latest()
             ->limit(10)
             ->get();
 
-        return view('stok_porsi.index', compact('items', 'categories', 'recentMovements'));
+        return view('stok_porsi.index', compact('categories', 'recentMovements'));
     }
 
     public function adjust(Request $request, MenuItem $menu): RedirectResponse

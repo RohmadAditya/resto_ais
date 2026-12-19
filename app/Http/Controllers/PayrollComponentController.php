@@ -4,18 +4,36 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\PayrollComponent;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
 
 class PayrollComponentController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View|JsonResponse
     {
-        $components = PayrollComponent::orderBy('type')->orderBy('name')->paginate(12);
+        if ($request->ajax()) {
+            $query = PayrollComponent::query();
 
-        return view('payroll.components.index', compact('components'));
+            return DataTables::eloquent($query)
+                ->editColumn('name', fn (PayrollComponent $c) => '<span class="font-semibold text-slate-800">'.e($c->name).'</span>')
+                ->editColumn('type', fn (PayrollComponent $c) => $c->type === 'addition'
+                    ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Penambah</span>'
+                    : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-rose-50 text-rose-700">Pengurang</span>')
+                ->editColumn('calculation_scheme', fn (PayrollComponent $c) => '<span class="text-slate-600">'.e($c->schemeLabel()).'</span>')
+                ->editColumn('default_amount', fn (PayrollComponent $c) => '<span class="font-bold tabular-nums">Rp '.number_format((float) $c->default_amount, 0, ',', '.').'</span>')
+                ->editColumn('is_active', fn (PayrollComponent $c) => $c->is_active
+                    ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Aktif</span>'
+                    : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
+                ->addColumn('action', fn (PayrollComponent $c) => '<a href="'.e(route('payroll.components.edit', $c)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold">Edit</a>')
+                ->rawColumns(['name', 'type', 'calculation_scheme', 'default_amount', 'is_active', 'action'])
+                ->toJson();
+        }
+
+        return view('payroll.components.index');
     }
 
     public function create(): View

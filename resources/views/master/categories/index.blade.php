@@ -16,51 +16,49 @@
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
-        <form method="GET" class="flex flex-wrap items-center gap-3">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama kategori..."
-                   class="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#5D3A1A] focus:outline-none">
-            <select name="status" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
+        <div class="flex flex-wrap items-center gap-3">
+            <select id="filter-status" class="dt-filter rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Status</option>
-                <option value="1" @selected(request('status') === '1')>Aktif</option>
-                <option value="0" @selected(request('status') === '0')>Nonaktif</option>
+                <option value="1">Aktif</option>
+                <option value="0">Nonaktif</option>
             </select>
-            <button type="submit" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 text-xs font-semibold">Filter</button>
-        </form>
-
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead>
-                    <tr class="border-b border-slate-100 text-slate-400 font-semibold">
-                        <th class="py-3">Urutan</th>
-                        <th class="py-3">Nama Kategori</th>
-                        <th class="py-3">Jumlah Menu</th>
-                        <th class="py-3">Status</th>
-                        <th class="py-3 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse ($categories as $category)
-                        <tr class="hover:bg-slate-50/70">
-                            <td class="py-3.5 tabular-nums text-slate-500">{{ $category->sort_order }}</td>
-                            <td class="py-3.5 font-semibold text-slate-800">{{ $category->name }}</td>
-                            <td class="py-3.5 text-slate-600 tabular-nums">{{ $category->menu_items_count }} menu</td>
-                            <td class="py-3.5">
-                                <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $category->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
-                                    {{ $category->is_active ? 'Aktif' : 'Nonaktif' }}
-                                </span>
-                            </td>
-                            <td class="py-3.5 text-right">
-                                <a href="{{ route('master.categories.edit', $category) }}" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada data kategori menu.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+            <button type="button" id="filter-reset" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 text-xs font-semibold">Reset</button>
         </div>
 
-        <div>{{ $categories->links() }}</div>
+        <table id="categories-table" class="w-full text-left text-xs">
+            <thead>
+                <tr>
+                    <th>Urutan</th>
+                    <th>Nama Kategori</th>
+                    <th>Jumlah Menu</th>
+                    <th>Status</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const table = window.initServerDataTable('#categories-table', {
+        ajaxUrl: @json(route('master.categories.index')),
+        order: [[0, 'asc'], [1, 'asc']],
+        extraData: (d) => {
+            d.status = document.getElementById('filter-status').value;
+        },
+        columns: [
+            { data: 'sort_order', name: 'sort_order' },
+            { data: 'name', name: 'name' },
+            { data: 'menu_items_count', name: 'menu_items_count', searchable: false },
+            { data: 'is_active', name: 'is_active', searchable: false },
+            { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-right' },
+        ],
+    });
+    window.bindDataTableFilters(table, '.dt-filter', '#filter-reset');
+});
+</script>
+@endpush

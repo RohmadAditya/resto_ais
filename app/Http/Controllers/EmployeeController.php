@@ -5,32 +5,42 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\WorkShift;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
 
 class EmployeeController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
-        $query = User::with('defaultShift');
+        if ($request->ajax()) {
+            $query = User::with('defaultShift')->select('users_employees.*');
 
-        if ($search = $request->string('search')->trim()->toString()) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('username', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
-            });
+            if ($request->filled('role')) {
+                $query->where('role', $request->string('role')->toString());
+            }
+
+            return DataTables::eloquent($query)
+                ->editColumn('name', fn (User $emp) => '<span class="font-semibold text-slate-800">'.e($emp->name).'</span>')
+                ->editColumn('username', fn (User $emp) => '<span class="font-mono text-slate-500">'.e($emp->username).'</span>')
+                ->editColumn('role', fn (User $emp) => '<span class="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#5D3A1A]">'.e($emp->roleLabel()).'</span>')
+                ->addColumn('shift_name', fn (User $emp) => '<span class="text-slate-600">'.e($emp->defaultShift?->name ?? '-').'</span>')
+                ->editColumn('base_salary', fn (User $emp) => '<span class="tabular-nums text-slate-700">Rp '.number_format((float) $emp->base_salary, 0, ',', '.').'</span>')
+                ->editColumn('is_active', fn (User $emp) => $emp->is_active
+                    ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Aktif</span>'
+                    : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
+                ->addColumn('action', fn (User $emp) => '<a href="'.e(route('master.employees.edit', $emp)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>')
+                ->filterColumn('shift_name', function ($query, $keyword) {
+                    $query->whereHas('defaultShift', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
+                })
+                ->rawColumns(['name', 'username', 'role', 'shift_name', 'base_salary', 'is_active', 'action'])
+                ->toJson();
         }
 
-        if ($request->filled('role')) {
-            $query->where('role', $request->string('role')->toString());
-        }
-
-        $employees = $query->orderBy('name')->paginate(10)->withQueryString();
-
-        return view('master.employees.index', compact('employees'));
+        return view('master.employees.index');
     }
 
     public function create(): View

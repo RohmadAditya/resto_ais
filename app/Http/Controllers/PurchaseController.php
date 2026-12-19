@@ -5,33 +5,44 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Purchase;
 use App\Models\Supplier;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
 
 class PurchaseController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
-        $query = Purchase::with(['supplier', 'creator']);
+        if ($request->ajax()) {
+            $query = Purchase::with(['supplier', 'creator'])->select('purchases.*');
 
-        if ($search = $request->string('search')->trim()->toString()) {
-            $query->where(function ($q) use ($search) {
-                $q->where('purchase_code', 'like', "%{$search}%")
-                    ->orWhere('item_name', 'like', "%{$search}%");
-            });
+            if ($request->filled('supplier_id')) {
+                $query->where('supplier_id', $request->integer('supplier_id'));
+            }
+
+            return DataTables::eloquent($query)
+                ->editColumn('purchase_code', fn (Purchase $p) => '<span class="font-mono text-slate-500">'.e($p->purchase_code).'</span>')
+                ->editColumn('purchase_date', fn (Purchase $p) => '<span class="tabular-nums text-slate-600">'.e($p->purchase_date->format('d/m/Y')).'</span>')
+                ->addColumn('supplier_name', fn (Purchase $p) => '<span class="font-semibold text-slate-800">'.e($p->supplier?->name ?? '-').'</span>')
+                ->editColumn('item_name', fn (Purchase $p) => '<span class="text-slate-700">'.e($p->item_name).'</span>')
+                ->editColumn('quantity', fn (Purchase $p) => '<span class="tabular-nums">'.number_format((float) $p->quantity, 2, ',', '.').' '.e($p->unit).'</span>')
+                ->editColumn('total_cost', fn (Purchase $p) => '<span class="font-bold tabular-nums text-slate-800">Rp '.number_format((float) $p->total_cost, 0, ',', '.').'</span>')
+                ->editColumn('status', fn () => '<span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">Lunas</span>')
+                ->addColumn('action', fn (Purchase $p) => '<a href="'.e(route('purchases.edit', $p)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold">Edit</a>')
+                ->filterColumn('supplier_name', function ($query, $keyword) {
+                    $query->whereHas('supplier', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
+                })
+                ->rawColumns(['purchase_code', 'purchase_date', 'supplier_name', 'item_name', 'quantity', 'total_cost', 'status', 'action'])
+                ->toJson();
         }
 
-        if ($request->filled('supplier_id')) {
-            $query->where('supplier_id', $request->integer('supplier_id'));
-        }
-
-        $purchases = $query->latest('purchase_date')->latest('id')->paginate(12)->withQueryString();
         $suppliers = Supplier::orderBy('name')->get();
 
-        return view('purchases.index', compact('purchases', 'suppliers'));
+        return view('purchases.index', compact('suppliers'));
     }
 
     public function create(): View

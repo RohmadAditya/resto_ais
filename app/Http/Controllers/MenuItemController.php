@@ -5,36 +5,58 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\MenuCategory;
 use App\Models\MenuItem;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
 
 class MenuItemController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
-        $query = MenuItem::with('category');
+        if ($request->ajax()) {
+            $query = MenuItem::with('category')->select('menu_items.*');
 
-        if ($search = $request->string('search')->trim()->toString()) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('code', 'like', "%{$search}%");
-            });
+            if ($request->filled('category_id')) {
+                $query->where('category_id', $request->integer('category_id'));
+            }
+
+            if ($request->filled('type')) {
+                $query->where('type', $request->string('type')->toString());
+            }
+
+            return DataTables::eloquent($query)
+                ->editColumn('code', fn (MenuItem $m) => '<span class="font-mono text-slate-500">'.e($m->code).'</span>')
+                ->editColumn('name', fn (MenuItem $m) => '<span class="font-semibold text-slate-800">'.e($m->name).'</span>')
+                ->addColumn('category_name', fn (MenuItem $m) => '<span class="text-slate-600">'.e($m->category?->name ?? '-').'</span>')
+                ->editColumn('type', fn (MenuItem $m) => $m->type === 'single_portion'
+                    ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium bg-amber-50 text-[#5D3A1A]">Porsi Tunggal</span>'
+                    : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium bg-sky-50 text-sky-700">Paket Menu</span>')
+                ->editColumn('selling_price', fn (MenuItem $m) => '<span class="font-semibold tabular-nums">Rp '.number_format((float) $m->selling_price, 0, ',', '.').'</span>')
+                ->editColumn('stock_qty', function (MenuItem $m) {
+                    if ($m->type === 'package') {
+                        return '<span class="text-slate-400">—</span>';
+                    }
+                    $cls = $m->isLowStock() ? 'text-rose-600' : 'text-slate-700';
+
+                    return '<span class="font-semibold tabular-nums '.$cls.'">'.e($m->stock_qty).'</span>';
+                })
+                ->editColumn('is_active', fn (MenuItem $m) => $m->is_active
+                    ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Aktif</span>'
+                    : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
+                ->addColumn('action', fn (MenuItem $m) => '<a href="'.e(route('master.menus.edit', $m)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>')
+                ->filterColumn('category_name', function ($query, $keyword) {
+                    $query->whereHas('category', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
+                })
+                ->rawColumns(['code', 'name', 'category_name', 'type', 'selling_price', 'stock_qty', 'is_active', 'action'])
+                ->toJson();
         }
 
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->integer('category_id'));
-        }
-
-        if ($request->filled('type')) {
-            $query->where('type', $request->string('type')->toString());
-        }
-
-        $items = $query->orderBy('name')->paginate(10)->withQueryString();
         $categories = MenuCategory::where('is_active', true)->orderBy('sort_order')->get();
 
-        return view('master.menus.index', compact('items', 'categories'));
+        return view('master.menus.index', compact('categories'));
     }
 
     public function create(): View

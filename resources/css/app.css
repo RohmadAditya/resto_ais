@@ -39,3 +39,226 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* Server-Side DataTables styling matched to Bu Ais Resto & Café theme */
+.dt-container {
+    width: 100%;
+    font-size: 0.75rem;
+    color: #334155;
+}
+
+.dt-container .dt-layout-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.dt-container .dt-layout-row:last-child {
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+}
+
+.dt-container .dt-layout-row.dt-layout-table {
+    display: block;
+    margin-bottom: 0;
+}
+
+.dt-container .dt-layout-table > .dt-layout-cell {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.dt-container .dt-length,
+.dt-container .dt-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.dt-container .dt-input,
+.dt-container .dt-length select,
+.dt-container .dt-search input {
+    border-radius: 0.75rem;
+    border: 1px solid #e2e8f0;
+    background-color: #f8fafc;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.75rem;
+    color: #0f172a;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dt-container .dt-length select {
+    padding-right: 1.75rem;
+}
+
+.dt-container .dt-search input {
+    min-width: 14rem;
+}
+
+.dt-container .dt-input:focus,
+.dt-container .dt-length select:focus,
+.dt-container .dt-search input:focus {
+    background-color: #ffffff;
+    border-color: #5d3a1a;
+}
+
+.dt-container table.dataTable {
+    width: 100% !important;
+    border-collapse: collapse;
+}
+
+.dt-container table.dataTable thead th {
+    border-bottom: 1px solid #f1f5f9;
+    padding: 0.75rem 0.5rem;
+    font-weight: 600;
+    color: #94a3b8;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.dt-container table.dataTable thead th.dt-orderable-asc,
+.dt-container table.dataTable thead th.dt-orderable-desc {
+    cursor: pointer;
+    user-select: none;
+}
+
+.dt-container table.dataTable thead th.dt-orderable-asc:hover,
+.dt-container table.dataTable thead th.dt-orderable-desc:hover {
+    color: #5d3a1a;
+}
+
+.dt-container table.dataTable thead th .dt-column-title {
+    display: inline-block;
+}
+
+.dt-container table.dataTable thead th .dt-column-order {
+    display: inline-block;
+    margin-left: 0.35rem;
+    font-size: 0.65rem;
+    line-height: 1;
+    color: #cbd5e1;
+    vertical-align: middle;
+}
+
+.dt-container table.dataTable thead th.dt-orderable-asc .dt-column-order::after,
+.dt-container table.dataTable thead th.dt-orderable-desc .dt-column-order::after {
+    content: '↕';
+}
+
+.dt-container table.dataTable thead th.dt-ordering-asc .dt-column-order::after {
+    content: '▲';
+    color: #5d3a1a;
+}
+
+.dt-container table.dataTable thead th.dt-ordering-desc .dt-column-order::after {
+    content: '▼';
+    color: #5d3a1a;
+}
+
+.dt-container table.dataTable thead th.dt-type-numeric,
+.dt-container table.dataTable tbody td.dt-type-numeric {
+    text-align: right;
+}
+
+.dt-container table.dataTable tbody td {
+    border-bottom: 1px solid #f1f5f9;
+    padding: 0.85rem 0.5rem;
+    vertical-align: middle;
+}
+
+.dt-container table.dataTable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.dt-container table.dataTable tbody tr:hover {
+    background-color: rgba(248, 250, 252, 0.7);
+}
+
+.dt-container table.dataTable tbody td.dt-empty {
+    padding: 2.25rem 1rem;
+    text-align: center;
+    color: #94a3b8;
+}
+
+.dt-container .dt-info {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+}
+
+.dt-container .dt-paging {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+}
+
+.dt-container .dt-paging nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+}
+
+.dt-container .dt-paging .dt-paging-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.6rem;
+    border-radius: 0.65rem;
+    border: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.dt-container .dt-paging .dt-paging-button:hover:not(.disabled):not(.current) {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+.dt-container .dt-paging .dt-paging-button.current {
+    background-color: #5d3a1a;
+    border-color: #5d3a1a;
+    color: #ffffff;
+}
+
+.dt-container .dt-paging .dt-paging-button.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.dt-container .dt-processing {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    border-radius: 0.75rem;
+    border: 1px solid #e2e8f0;
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 0.55rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #5d3a1a;
+    box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.25);
+}
+
+.dt-container .dt-layout-table {
+    position: relative;
+}
+

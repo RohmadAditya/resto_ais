@@ -4,24 +4,35 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\PaymentMethod;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
 
 class PaymentMethodController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
-        $query = PaymentMethod::query();
+        if ($request->ajax()) {
+            $query = PaymentMethod::query();
 
-        if ($search = $request->string('search')->trim()->toString()) {
-            $query->where('name', 'like', "%{$search}%");
+            return DataTables::eloquent($query)
+                ->editColumn('sort_order', fn (PaymentMethod $m) => '<span class="tabular-nums text-slate-500">'.e($m->sort_order).'</span>')
+                ->editColumn('name', fn (PaymentMethod $m) => '<span class="font-semibold text-slate-800">'.e($m->name).'</span>')
+                ->editColumn('type', fn (PaymentMethod $m) => '<span class="text-slate-600">'.($m->type === 'cash' ? 'Tunai' : 'Non-Tunai').'</span>')
+                ->editColumn('account_info', fn (PaymentMethod $m) => '<span class="text-slate-500">'.e($m->account_info ?? '-').'</span>')
+                ->editColumn('requires_reference', fn (PaymentMethod $m) => $m->requires_reference ? 'Ya' : 'Tidak')
+                ->editColumn('is_active', fn (PaymentMethod $m) => $m->is_active
+                    ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Aktif</span>'
+                    : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
+                ->addColumn('action', fn (PaymentMethod $m) => '<a href="'.e(route('master.payment-methods.edit', $m)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>')
+                ->rawColumns(['sort_order', 'name', 'type', 'account_info', 'is_active', 'action'])
+                ->toJson();
         }
 
-        $methods = $query->orderBy('sort_order')->orderBy('name')->paginate(10)->withQueryString();
-
-        return view('master.payment_methods.index', compact('methods'));
+        return view('master.payment_methods.index');
     }
 
     public function create(): View

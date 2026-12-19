@@ -11,121 +11,135 @@
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
-        <form method="GET" class="flex flex-wrap items-center gap-3">
-            <input type="date" name="date" value="{{ request('date') }}" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs">
-            <select name="employee_id" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+            <input type="date" id="filter-date" class="dt-filter rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
+            <select id="filter-employee" class="dt-filter rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Pegawai</option>
                 @foreach ($employees as $emp)
-                    <option value="{{ $emp->id }}" @selected(request('employee_id') == $emp->id)>{{ $emp->name }}</option>
+                    <option value="{{ $emp->id }}">{{ $emp->name }}</option>
                 @endforeach
             </select>
-            <select name="status" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs">
+            <select id="filter-status" class="dt-filter rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Status</option>
                 @foreach (\App\Models\Attendance::STATUSES as $key => $label)
-                    <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>
+                    <option value="{{ $key }}">{{ $label }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 text-xs font-semibold">Filter</button>
-        </form>
-
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead>
-                    <tr class="border-b border-slate-100 text-slate-400 font-semibold">
-                        <th class="py-3">Tanggal</th>
-                        <th class="py-3">Pegawai</th>
-                        <th class="py-3">Shift</th>
-                        <th class="py-3">Masuk / Pulang</th>
-                        <th class="py-3">Jarak GPS</th>
-                        <th class="py-3">Status</th>
-                        <th class="py-3 text-right">Lembur Disetujui</th>
-                        <th class="py-3 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse ($attendances as $att)
-                        <tr class="hover:bg-slate-50/70" x-data="{ editModal: false }">
-                            <td class="py-3.5 tabular-nums text-slate-600">{{ $att->attendance_date->format('d/m/Y') }}</td>
-                            <td class="py-3.5">
-                                <div class="flex items-center gap-2.5">
-                                    @if ($att->selfie_path)
-                                        <a href="{{ asset('storage/' . $att->selfie_path) }}" target="_blank" class="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 shrink-0">
-                                            <img src="{{ asset('storage/' . $att->selfie_path) }}" alt="Selfie" class="w-full h-full object-cover">
-                                        </a>
-                                    @endif
-                                    <span class="font-semibold text-slate-800">{{ $att->employee?->name ?? '-' }}</span>
-                                </div>
-                            </td>
-                            <td class="py-3.5 text-slate-600">{{ $att->shift_name_snapshot }}</td>
-                            <td class="py-3.5 tabular-nums">{{ $att->clock_in_at?->format('H:i') ?? '-' }} / {{ $att->clock_out_at?->format('H:i') ?? '-' }}</td>
-                            <td class="py-3.5 tabular-nums text-slate-500">{{ $att->distance_meters !== null ? $att->distance_meters . ' m' : '-' }}</td>
-                            <td class="py-3.5">
-                                <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $att->status === 'on_time' ? 'bg-emerald-50 text-emerald-700' : ($att->status === 'alpha' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700') }}">
-                                    {{ $att->statusLabel() }}
-                                </span>
-                            </td>
-                            <td class="py-3.5 text-right font-bold tabular-nums text-[#5D3A1A]">{{ number_format($att->approved_overtime_hours, 1) }} jam</td>
-                            <td class="py-3.5 text-right">
-                                <button @click="editModal = true" type="button" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold">
-                                    Koreksi / Lembur
-                                </button>
-
-                                {{-- Modal Koreksi & Persetujuan Lembur Manual --}}
-                                <div x-show="editModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 text-left">
-                                    <div @click.outside="editModal = false" class="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 shadow-xl">
-                                        <h3 class="text-base font-bold text-slate-900">Koreksi &amp; Lembur — {{ $att->employee?->name }}</h3>
-                                        <p class="text-xs text-slate-500 mt-0.5">Tanggal: {{ $att->attendance_date->format('d/m/Y') }}</p>
-
-                                        <form method="POST" action="{{ route('absensi.recap.correct', $att) }}" class="mt-4 space-y-3">
-                                            @csrf
-                                            @method('PUT')
-                                            <div class="grid grid-cols-2 gap-3">
-                                                <div>
-                                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Shift</label>
-                                                    <select name="shift_id" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
-                                                        @foreach ($shifts as $shift)
-                                                            <option value="{{ $shift->id }}" @selected($att->shift_id == $shift->id)>{{ $shift->name }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                                <div>
-                                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-                                                    <select name="status" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
-                                                        @foreach (\App\Models\Attendance::STATUSES as $key => $label)
-                                                            <option value="{{ $key }}" @selected($att->status === $key)>{{ $label }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Lembur Disetujui (Manual)</label>
-                                                <input type="number" step="0.5" min="0" max="24" name="approved_overtime_hours" value="{{ $att->approved_overtime_hours }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
-                                            </div>
-                                            <div>
-                                                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Lembur</label>
-                                                <input type="text" name="overtime_notes" value="{{ $att->overtime_notes }}" placeholder="Misal: Lembur persiapan acara" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
-                                            </div>
-                                            <div>
-                                                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Koreksi</label>
-                                                <input type="text" name="correction_notes" value="{{ $att->correction_notes }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
-                                            </div>
-                                            <div class="flex justify-end gap-2 pt-2">
-                                                <button @click="editModal = false" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600">Batal</button>
-                                                <button type="submit" data-loading-text="Menyimpan..." class="rounded-xl bg-[#5D3A1A] hover:bg-[#442911] text-white px-4 py-2 text-xs font-semibold">Simpan</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data rekap kehadiran.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+            <button type="button" id="filter-reset" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 text-xs font-semibold">Reset</button>
         </div>
 
-        <div>{{ $attendances->links() }}</div>
+        <table id="attendance-recap-table" class="w-full text-left text-xs">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Pegawai</th>
+                    <th>Shift</th>
+                    <th>Masuk / Pulang</th>
+                    <th>Jarak GPS</th>
+                    <th>Status</th>
+                    <th class="text-right">Lembur Disetujui</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+{{-- Reusable Modal Koreksi & Persetujuan Lembur Manual --}}
+<div
+    x-data="{ open: false, url: '', employee: '', date: '', shiftId: '', status: '', overtime: 0, overtimeNotes: '', correctionNotes: '' }"
+    @open-recap-modal.window="
+        url = $event.detail.url;
+        employee = $event.detail.employee;
+        date = $event.detail.date;
+        shiftId = $event.detail.shift_id;
+        status = $event.detail.status;
+        overtime = $event.detail.approved_overtime_hours;
+        overtimeNotes = $event.detail.overtime_notes;
+        correctionNotes = $event.detail.correction_notes;
+        open = true;
+    "
+    x-show="open"
+    x-cloak
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 text-left"
+>
+    <div @click.outside="open = false" class="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 shadow-xl">
+        <h3 class="text-base font-bold text-slate-900">Koreksi &amp; Lembur — <span x-text="employee"></span></h3>
+        <p class="text-xs text-slate-500 mt-0.5">Tanggal: <span x-text="date"></span></p>
+
+        <form method="POST" :action="url" class="mt-4 space-y-3">
+            @csrf
+            @method('PUT')
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Shift</label>
+                    <select name="shift_id" x-model="shiftId" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                        @foreach ($shifts as $shift)
+                            <option value="{{ $shift->id }}">{{ $shift->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                    <select name="status" x-model="status" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                        @foreach (\App\Models\Attendance::STATUSES as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Lembur Disetujui (Manual)</label>
+                <input type="number" step="0.5" min="0" max="24" name="approved_overtime_hours" x-model="overtime" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Lembur</label>
+                <input type="text" name="overtime_notes" x-model="overtimeNotes" placeholder="Misal: Lembur persiapan acara" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Koreksi</label>
+                <input type="text" name="correction_notes" x-model="correctionNotes" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button @click="open = false" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600">Batal</button>
+                <button type="submit" data-loading-text="Menyimpan..." class="rounded-xl bg-[#5D3A1A] hover:bg-[#442911] text-white px-4 py-2 text-xs font-semibold">Simpan</button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const table = window.initServerDataTable('#attendance-recap-table', {
+        ajaxUrl: @json(route('absensi.recap')),
+        order: [[0, 'desc']],
+        pageLength: 10,
+        extraData: (d) => {
+            d.date = document.getElementById('filter-date').value;
+            d.employee_id = document.getElementById('filter-employee').value;
+            d.status = document.getElementById('filter-status').value;
+        },
+        columns: [
+            { data: 'attendance_date', name: 'attendance_date' },
+            { data: 'employee_name', name: 'employee_name', orderable: false },
+            { data: 'shift_name_snapshot', name: 'shift_name_snapshot' },
+            { data: 'in_out', name: 'in_out', orderable: false, searchable: false },
+            { data: 'distance_meters', name: 'distance_meters' },
+            { data: 'status', name: 'status' },
+            { data: 'approved_overtime_hours', name: 'approved_overtime_hours', className: 'text-right' },
+            { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-right' },
+        ],
+    });
+    window.bindDataTableFilters(table, '.dt-filter', '#filter-reset');
+
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-open-recap]');
+        if (!btn) return;
+        window.dispatchEvent(new CustomEvent('open-recap-modal', { detail: JSON.parse(btn.dataset.openRecap) }));
+    });
+});
+</script>
+@endpush

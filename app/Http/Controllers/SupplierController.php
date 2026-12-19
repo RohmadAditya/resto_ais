@@ -4,31 +4,37 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Supplier;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
 
 class SupplierController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
-        $query = Supplier::query();
+        if ($request->ajax()) {
+            $query = Supplier::query();
 
-        if ($search = $request->string('search')->trim()->toString()) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('pic_name', 'like', "%{$search}%")
-                    ->orWhere('commodity_category', 'like', "%{$search}%");
-            });
+            if ($request->filled('status')) {
+                $query->where('is_active', $request->boolean('status'));
+            }
+
+            return DataTables::eloquent($query)
+                ->editColumn('name', fn (Supplier $s) => '<span class="font-semibold text-slate-800">'.e($s->name).'</span>')
+                ->editColumn('pic_name', fn (Supplier $s) => '<span class="text-slate-600">'.e($s->pic_name ?? '-').'</span>')
+                ->editColumn('phone', fn (Supplier $s) => '<span class="text-slate-600 tabular-nums">'.e($s->phone ?? '-').'</span>')
+                ->editColumn('commodity_category', fn (Supplier $s) => '<span class="text-slate-600">'.e($s->commodity_category ?? '-').'</span>')
+                ->editColumn('is_active', fn (Supplier $s) => $s->is_active
+                    ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Aktif</span>'
+                    : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
+                ->addColumn('action', fn (Supplier $s) => '<a href="'.e(route('master.suppliers.edit', $s)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>')
+                ->rawColumns(['name', 'pic_name', 'phone', 'commodity_category', 'is_active', 'action'])
+                ->toJson();
         }
 
-        if ($request->filled('status')) {
-            $query->where('is_active', $request->boolean('status'));
-        }
-
-        $suppliers = $query->orderBy('name')->paginate(10)->withQueryString();
-
-        return view('master.suppliers.index', compact('suppliers'));
+        return view('master.suppliers.index');
     }
 
     public function create(): View

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Pegawai & Hak Akses')
-@section('breadcrumb', 'Master Data / Pegawai & Hak Akses')
+@section('breadcrumb', 'Pengaturan / Pegawai & Hak Akses')
 
 @section('content')
 <div class="space-y-5">
@@ -16,60 +16,54 @@
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
-        <form method="GET" class="flex flex-wrap items-center gap-3">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, username, telepon..."
-                   class="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#5D3A1A] focus:outline-none">
-            <select name="role" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
+        <div class="flex flex-wrap items-center gap-3">
+            <select id="filter-role" class="dt-filter rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Role</option>
                 @foreach (\App\Models\User::ROLES as $key => $label)
-                    <option value="{{ $key }}" @selected(request('role') === $key)>{{ $label }}</option>
+                    <option value="{{ $key }}">{{ $label }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 text-xs font-semibold">Filter</button>
-        </form>
-
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead>
-                    <tr class="border-b border-slate-100 text-slate-400 font-semibold">
-                        <th class="py-3">Nama Pegawai</th>
-                        <th class="py-3">Username</th>
-                        <th class="py-3">Role RBAC</th>
-                        <th class="py-3">Shift Default</th>
-                        <th class="py-3 text-right">Gaji Pokok</th>
-                        <th class="py-3">Status</th>
-                        <th class="py-3 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse ($employees as $emp)
-                        <tr class="hover:bg-slate-50/70">
-                            <td class="py-3.5 font-semibold text-slate-800">{{ $emp->name }}</td>
-                            <td class="py-3.5 font-mono text-slate-500">{{ $emp->username }}</td>
-                            <td class="py-3.5">
-                                <span class="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#5D3A1A]">
-                                    {{ $emp->roleLabel() }}
-                                </span>
-                            </td>
-                            <td class="py-3.5 text-slate-600">{{ $emp->defaultShift?->name ?? '-' }}</td>
-                            <td class="py-3.5 text-right tabular-nums text-slate-700">Rp {{ number_format($emp->base_salary, 0, ',', '.') }}</td>
-                            <td class="py-3.5">
-                                <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $emp->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
-                                    {{ $emp->is_active ? 'Aktif' : 'Nonaktif' }}
-                                </span>
-                            </td>
-                            <td class="py-3.5 text-right">
-                                <a href="{{ route('master.employees.edit', $emp) }}" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data pegawai.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+            <button type="button" id="filter-reset" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 text-xs font-semibold">Reset</button>
         </div>
 
-        <div>{{ $employees->links() }}</div>
+        <table id="employees-table" class="w-full text-left text-xs">
+            <thead>
+                <tr>
+                    <th>Nama Pegawai</th>
+                    <th>Username</th>
+                    <th>Role RBAC</th>
+                    <th>Shift Default</th>
+                    <th class="text-right">Gaji Pokok</th>
+                    <th>Status</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const table = window.initServerDataTable('#employees-table', {
+        ajaxUrl: @json(route('master.employees.index')),
+        order: [[0, 'asc']],
+        extraData: (d) => {
+            d.role = document.getElementById('filter-role').value;
+        },
+        columns: [
+            { data: 'name', name: 'name' },
+            { data: 'username', name: 'username' },
+            { data: 'role', name: 'role' },
+            { data: 'shift_name', name: 'shift_name', orderable: false },
+            { data: 'base_salary', name: 'base_salary', className: 'text-right' },
+            { data: 'is_active', name: 'is_active', searchable: false },
+            { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-right' },
+        ],
+    });
+    window.bindDataTableFilters(table, '.dt-filter', '#filter-reset');
+});
+</script>
+@endpush

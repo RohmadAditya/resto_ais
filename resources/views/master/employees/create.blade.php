@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Tambah Pegawai')
-@section('breadcrumb', 'Master Data / Pegawai & Hak Akses / Tambah')
+@section('breadcrumb', 'Pengaturan / Pegawai & Hak Akses / Tambah')
 
 @section('content')
 <div class="max-w-2xl space-y-5">

@@ -7,8 +7,8 @@
     $isReservasiOpen = request()->routeIs('reservasi.*');
     $isSdmOpen = request()->routeIs('absensi.*', 'payroll.*');
     $isLaporanOpen = request()->routeIs('reports.*');
-    $isMasterOpen = request()->routeIs('master.*');
-    $isSettingOpen = request()->routeIs('settings.*');
+    $isMasterOpen = request()->routeIs('master.categories.*', 'master.menus.*', 'master.suppliers.*', 'master.payment-methods.*');
+    $isSettingOpen = request()->routeIs('settings.*', 'master.employees.*');
 @endphp
 
 <aside
@@ -157,7 +157,6 @@
                     <a href="{{ route('master.suppliers.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.suppliers.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Data Supplier</a>
                     @if ($role === 'owner')
                         <a href="{{ route('master.payment-methods.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.payment-methods.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Metode Pembayaran</a>
-                        <a href="{{ route('master.employees.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.employees.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pegawai &amp; Hak Akses</a>
                     @endif
                 </div>
             </div>
@@ -174,6 +173,7 @@
                     <svg :class="open ? 'rotate-90' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
                 <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
+                    <a href="{{ route('master.employees.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.employees.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pegawai &amp; Hak Akses</a>
                     <a href="{{ route('settings.resto.edit') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('settings.resto.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pengaturan Resto</a>
                 </div>
             </div>
