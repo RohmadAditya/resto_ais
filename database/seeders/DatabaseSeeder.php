@@ -137,5 +137,17 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Tani Makmur Sayur'],
             ['pic_name' => 'Bu Sari', 'phone' => '081311223344', 'address' => 'Jl. Kebun Raya No. 45', 'commodity_category' => 'Sayuran & Bumbu', 'is_active' => true]
         );
+
+        $payrollComponents = [
+            ['name' => 'Tunjangan Uang Makan', 'type' => 'addition', 'calculation_scheme' => 'per_present_day', 'default_amount' => 20000, 'is_active' => true],
+            ['name' => 'Tunjangan Transport', 'type' => 'addition', 'calculation_scheme' => 'per_present_day', 'default_amount' => 15000, 'is_active' => true],
+            ['name' => 'Kompensasi Lembur', 'type' => 'addition', 'calculation_scheme' => 'per_overtime_hour', 'default_amount' => 25000, 'is_active' => true],
+            ['name' => 'Penalti Keterlambatan', 'type' => 'deduction', 'calculation_scheme' => 'per_late_count', 'default_amount' => 15000, 'is_active' => true],
+            ['name' => 'Potongan Alpha', 'type' => 'deduction', 'calculation_scheme' => 'per_alpha_day', 'default_amount' => 100000, 'is_active' => true],
+        ];
+
+        foreach ($payrollComponents as $pc) {
+            \App\Models\PayrollComponent::firstOrCreate(['name' => $pc['name']], $pc);
+        }
     }
 }

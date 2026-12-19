@@ -85,18 +85,30 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::get('/reservasi/laporan/ekspor', [\App\Http\Controllers\ReservationReportController::class, 'exportCsv'])->name('reservasi.report.export');
     });
 
-    // 5. SDM & Payroll (Placeholder Fase 4)
-    Route::get('/absensi', fn () => app(ModulePlaceholderController::class)->show('Absensi Harian', 'Fase 4', 'Presensi Clock-In & Clock-Out mandiri via kamera swafoto (WebRTC) dan validasi radius GPS multi-shift.'))
-        ->name('absensi.index');
-    Route::get('/rekap-kehadiran', fn () => app(ModulePlaceholderController::class)->show('Rekap Kehadiran & Lembur', 'Fase 4', 'Monitoring log presensi seluruh staf, koreksi shift, serta input/persetujuan jam lembur manual.'))
-        ->middleware('role:owner,supervisor')
-        ->name('absensi.recap');
-    Route::get('/payroll', fn () => app(ModulePlaceholderController::class)->show('Payroll & Slip Gaji', 'Fase 4', 'Kalkulasi gaji otomatis berbasis kehadiran & lembur disetujui serta penerbitan slip gaji.'))
-        ->middleware('role:owner')
-        ->name('payroll.index');
-    Route::get('/komponen-gaji', fn () => app(ModulePlaceholderController::class)->show('Pengaturan Komponen Gaji', 'Fase 4', 'Konfigurasi formula dinamis tunjangan makan, transport, lembur, dan penalti keterlambatan.'))
-        ->middleware('role:owner')
-        ->name('payroll.components');
+    // 5. SDM & Payroll (Fase 4)
+    Route::get('/absensi', [\App\Http\Controllers\AttendanceController::class, 'index'])->name('absensi.index');
+    Route::post('/absensi/clock-in', [\App\Http\Controllers\AttendanceController::class, 'clockIn'])->middleware('idempotent')->name('absensi.clock-in');
+    Route::post('/absensi/{attendance}/clock-out', [\App\Http\Controllers\AttendanceController::class, 'clockOut'])->middleware('idempotent')->name('absensi.clock-out');
+
+    Route::middleware('role:owner,supervisor')->group(function () {
+        Route::get('/rekap-kehadiran', [\App\Http\Controllers\AttendanceRecapController::class, 'index'])->name('absensi.recap');
+        Route::put('/rekap-kehadiran/{attendance}', [\App\Http\Controllers\AttendanceRecapController::class, 'correct'])->middleware('idempotent')->name('absensi.recap.correct');
+    });
+
+    Route::middleware('role:owner')->group(function () {
+        Route::get('/komponen-gaji', [\App\Http\Controllers\PayrollComponentController::class, 'index'])->name('payroll.components');
+        Route::get('/komponen-gaji/tambah', [\App\Http\Controllers\PayrollComponentController::class, 'create'])->name('payroll.components.create');
+        Route::post('/komponen-gaji', [\App\Http\Controllers\PayrollComponentController::class, 'store'])->middleware('idempotent')->name('payroll.components.store');
+        Route::get('/komponen-gaji/{component}/edit', [\App\Http\Controllers\PayrollComponentController::class, 'edit'])->name('payroll.components.edit');
+        Route::put('/komponen-gaji/{component}', [\App\Http\Controllers\PayrollComponentController::class, 'update'])->middleware('idempotent')->name('payroll.components.update');
+        Route::delete('/komponen-gaji/{component}', [\App\Http\Controllers\PayrollComponentController::class, 'destroy'])->middleware('idempotent')->name('payroll.components.destroy');
+
+        Route::get('/payroll', [\App\Http\Controllers\PayrollController::class, 'index'])->name('payroll.index');
+        Route::post('/payroll/generate', [\App\Http\Controllers\PayrollController::class, 'generate'])->middleware('idempotent')->name('payroll.generate');
+        Route::put('/payroll/{record}/adjust', [\App\Http\Controllers\PayrollController::class, 'adjust'])->middleware('idempotent')->name('payroll.adjust');
+        Route::post('/payroll/{record}/finalize', [\App\Http\Controllers\PayrollController::class, 'finalize'])->middleware('idempotent')->name('payroll.finalize');
+        Route::get('/payroll/{record}/slip', [\App\Http\Controllers\PayrollController::class, 'payslip'])->name('payroll.payslip');
+    });
 
     // 6. Laporan & Keuangan (Placeholder Fase 5)
     Route::get('/pusat-laporan', fn () => app(ModulePlaceholderController::class)->show('Pusat Laporan', 'Fase 5', 'Hub laporan berbasis grid card (7 kartu untuk Owner, 4 kartu operasional untuk Supervisor) dengan fitur Ekspor Laporan.'))
