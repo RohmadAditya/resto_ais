@@ -17,9 +17,9 @@
 
             {{-- Active Shift Today (Clock-Out) --}}
             @foreach ($todayAttendances as $att)
-                <div class="rounded-xl border border-indigo-100 bg-indigo-50/70 p-4 flex items-center justify-between gap-3">
+                <div class="rounded-xl border border-amber-100 bg-amber-50/70 p-4 flex items-center justify-between gap-3">
                     <div class="text-xs">
-                        <div class="font-bold text-[#1E1B4B]">{{ $att->shift_name_snapshot }}</div>
+                        <div class="font-bold text-[#5D3A1A]">{{ $att->shift_name_snapshot }}</div>
                         <div class="text-slate-600 mt-0.5">
                             Masuk: <strong>{{ $att->clock_in_at?->format('H:i') }}</strong>
                             @if ($att->clock_out_at)
@@ -52,7 +52,7 @@
                     <button type="button" @click="startCamera()" x-show="!cameraReady && !photoTaken" class="flex-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 text-xs font-semibold">
                         Aktifkan Kamera
                     </button>
-                    <button type="button" @click="capturePhoto()" x-show="cameraReady && !photoTaken" x-cloak class="flex-1 rounded-xl bg-[#1E1B4B] hover:bg-[#27245C] text-white py-2 text-xs font-semibold">
+                    <button type="button" @click="capturePhoto()" x-show="cameraReady && !photoTaken" x-cloak class="flex-1 rounded-xl bg-[#5D3A1A] hover:bg-[#442911] text-white py-2 text-xs font-semibold">
                         Ambil Swafoto
                     </button>
                     <button type="button" @click="retakePhoto()" x-show="photoTaken" x-cloak class="flex-1 rounded-xl border border-slate-200 text-slate-700 py-2 text-xs font-semibold">
@@ -81,7 +81,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Shift Kerja</label>
-                    <select name="shift_id" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#1E1B4B] focus:outline-none">
+                    <select name="shift_id" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#5D3A1A] focus:outline-none">
                         @foreach ($shifts as $shift)
                             <option value="{{ $shift->id }}" @selected($user->default_shift_id == $shift->id)>
                                 {{ $shift->name }} ({{ substr($shift->start_time, 0, 5) }}–{{ substr($shift->end_time, 0, 5) }})
@@ -92,9 +92,9 @@
 
                 <button type="submit"
                         :disabled="!selfieData || !lat || !lng"
-                        :class="(!selfieData || !lat || !lng) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#27245C]'"
+                        :class="(!selfieData || !lat || !lng) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#442911]'"
                         data-loading-text="Memproses..."
-                        class="w-full rounded-xl bg-[#1E1B4B] text-white py-2.5 text-sm font-bold transition-colors">
+                        class="w-full rounded-xl bg-[#5D3A1A] text-white py-2.5 text-sm font-bold transition-colors">
                     Clock-In Sekarang
                 </button>
             </form>

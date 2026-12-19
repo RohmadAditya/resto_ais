@@ -62,7 +62,7 @@
         {{-- Profile Dropdown --}}
         <div class="relative" x-data="{ open: false }">
             <button @click="open = !open" type="button" class="flex items-center gap-2.5 pl-2 pr-2.5 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200/80 transition-colors">
-                <div class="w-8 h-8 rounded-full bg-[#1E1B4B] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                <div class="w-8 h-8 rounded-full bg-[#5D3A1A] text-white text-xs font-semibold flex items-center justify-center shrink-0">
                     {{ $user->initials() }}
                 </div>
                 <div class="hidden sm:block text-left">

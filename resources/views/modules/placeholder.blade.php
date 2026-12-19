@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="bg-white rounded-2xl border border-slate-200/80 p-8 max-w-2xl">
-    <span class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#1E1B4B] mb-3">
+    <span class="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-[#5D3A1A] mb-3">
         Roadmap {{ $phase }}
     </span>
     <h1 class="text-2xl font-bold text-slate-900">{{ $title }}</h1>

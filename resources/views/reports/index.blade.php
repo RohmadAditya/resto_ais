@@ -18,15 +18,15 @@
     <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('reports.index', ['preset' => 'today']) }}"
-               class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors {{ $range['preset'] === 'today' ? 'bg-[#1E1B4B] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors {{ $range['preset'] === 'today' ? 'bg-[#5D3A1A] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Hari Ini
             </a>
             <a href="{{ route('reports.index', ['preset' => '7d']) }}"
-               class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors {{ $range['preset'] === '7d' ? 'bg-[#1E1B4B] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors {{ $range['preset'] === '7d' ? 'bg-[#5D3A1A] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 7 Hari Terakhir
             </a>
             <a href="{{ route('reports.index', ['preset' => 'month']) }}"
-               class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors {{ $range['preset'] === 'month' ? 'bg-[#1E1B4B] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors {{ $range['preset'] === 'month' ? 'bg-[#5D3A1A] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Bulan Ini
             </a>
         </div>
@@ -36,7 +36,7 @@
             <input type="date" name="start_date" value="{{ $range['start_str'] }}" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs">
             <span class="text-xs text-slate-400">s/d</span>
             <input type="date" name="end_date" value="{{ $range['end_str'] }}" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs">
-            <button type="submit" class="rounded-xl bg-[#1E1B4B] hover:bg-[#27245C] text-white px-3.5 py-1.5 text-xs font-semibold">Terapkan</button>
+            <button type="submit" class="rounded-xl bg-[#5D3A1A] hover:bg-[#442911] text-white px-3.5 py-1.5 text-xs font-semibold">Terapkan</button>
         </form>
     </div>
 
@@ -53,7 +53,7 @@
                 ];
             @endphp
             <a href="{{ route('reports.show', $detailParams) }}"
-               class="group relative overflow-hidden rounded-2xl p-6 transition-all border {{ $isHero ? 'bg-[#1E1B4B] border-[#1E1B4B] text-white shadow-md hover:bg-[#27245C]' : 'bg-white border-slate-200/80 text-slate-900 shadow-2xs hover:border-[#1E1B4B]' }}">
+               class="group relative overflow-hidden rounded-2xl p-6 transition-all border {{ $isHero ? 'bg-[#5D3A1A] border-[#5D3A1A] text-white shadow-md hover:bg-[#442911]' : 'bg-white border-slate-200/80 text-slate-900 shadow-2xs hover:border-[#5D3A1A]' }}">
                 @if ($isHero)
                     <div class="absolute -right-8 -bottom-10 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>
                 @endif
@@ -61,7 +61,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <h2 class="text-sm font-bold {{ $isHero ? 'text-white' : 'text-slate-900' }}">{{ $card['title'] }}</h2>
-                        <p class="text-xs mt-1 {{ $isHero ? 'text-indigo-200' : 'text-slate-500' }}">{{ $card['subtitle'] }}</p>
+                        <p class="text-xs mt-1 {{ $isHero ? 'text-amber-200' : 'text-slate-500' }}">{{ $card['subtitle'] }}</p>
                     </div>
                     <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 {{ $isHero ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600' }}">
                         &#8599;

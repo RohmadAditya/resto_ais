@@ -8,14 +8,14 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="text-xs text-slate-400 mb-1">
-                <a href="{{ route('reports.index', ['preset' => $range['preset'], 'start_date' => $range['start_str'], 'end_date' => $range['end_str']]) }}" class="hover:text-[#1E1B4B]">Pusat Laporan</a> / Detail
+                <a href="{{ route('reports.index', ['preset' => $range['preset'], 'start_date' => $range['start_str'], 'end_date' => $range['end_str']]) }}" class="hover:text-[#5D3A1A]">Pusat Laporan</a> / Detail
             </div>
             <h1 class="text-2xl font-bold text-slate-900">{{ $detail['title'] }}</h1>
             <p class="text-xs text-slate-500 mt-0.5">Periode: {{ $range['start']->format('d/m/Y') }} s/d {{ $range['end']->format('d/m/Y') }}</p>
         </div>
 
         <a href="{{ route('reports.export', ['slug' => $slug, 'preset' => $range['preset'], 'start_date' => $range['start_str'], 'end_date' => $range['end_str']]) }}"
-           class="inline-flex items-center justify-center rounded-full bg-[#1E1B4B] hover:bg-[#27245C] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
+           class="inline-flex items-center justify-center rounded-full bg-[#5D3A1A] hover:bg-[#442911] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
             Ekspor Laporan (CSV)
         </a>
     </div>
@@ -23,8 +23,8 @@
     {{-- Summary KPIs --}}
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         @foreach ($detail['kpis'] as $idx => $kpi)
-            <div class="rounded-2xl p-5 {{ $idx === 0 ? 'bg-[#1E1B4B] text-white' : 'bg-white border border-slate-200/80 text-slate-900' }}">
-                <div class="text-xs {{ $idx === 0 ? 'text-indigo-200' : 'text-slate-500' }}">{{ $kpi['label'] }}</div>
+            <div class="rounded-2xl p-5 {{ $idx === 0 ? 'bg-[#5D3A1A] text-white' : 'bg-white border border-slate-200/80 text-slate-900' }}">
+                <div class="text-xs {{ $idx === 0 ? 'text-amber-200' : 'text-slate-500' }}">{{ $kpi['label'] }}</div>
                 <div class="text-2xl font-bold mt-2 tabular-nums">{{ $kpi['value'] }}</div>
             </div>
         @endforeach

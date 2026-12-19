@@ -12,7 +12,7 @@
             <p class="text-sm text-slate-500 mt-0.5">Pantau metrik operasional harian {{ $setting->restaurant_name }}.</p>
         </div>
         <div class="flex items-center gap-2.5">
-            <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-1.5 rounded-full bg-[#1E1B4B] hover:bg-[#27245C] text-white px-4 py-2 text-xs font-semibold shadow-xs transition-colors">
+            <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-1.5 rounded-full bg-[#5D3A1A] hover:bg-[#442911] text-white px-4 py-2 text-xs font-semibold shadow-xs transition-colors">
                 <span>+ Buka Kasir (POS)</span>
             </a>
             <a href="{{ route('reports.index') }}" class="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2 text-xs font-semibold transition-colors">
@@ -24,10 +24,10 @@
     {{-- Row 1: 4 KPI Cards --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {{-- Card 1: Hero Midnight Indigo --}}
-        <div class="relative overflow-hidden rounded-2xl bg-[#1E1B4B] p-5 text-white shadow-sm">
+        <div class="relative overflow-hidden rounded-2xl bg-[#5D3A1A] p-5 text-white shadow-sm">
             <div class="absolute -right-8 -bottom-10 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-indigo-200">Omzet POS Hari Ini</span>
+                <span class="text-xs font-medium text-amber-200">Omzet POS Hari Ini</span>
                 <a href="{{ route('pos.history') }}" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs transition-colors" title="Lihat Riwayat POS">
                     &#8599;
                 </a>
@@ -47,7 +47,7 @@
                 </a>
             </div>
             <div class="text-2xl font-bold text-slate-900 mt-3 tabular-nums">{{ $activeMenuCount }} Item</div>
-            <div class="mt-3 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-700">
+            <div class="mt-3 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">
                 <span>{{ $activePaymentMethods->count() }} Metode Bayar Aktif</span>
             </div>
         </div>
@@ -91,9 +91,9 @@
                     <div class="text-xl font-bold text-slate-900 mt-1 tabular-nums">Rp {{ number_format($sevenDayTotal, 0, ',', '.') }} <span class="text-xs font-normal text-slate-400">(7 Hari Terakhir)</span></div>
                 </div>
                 <div class="inline-flex items-center rounded-full bg-slate-100 p-1 text-xs">
-                    <button @click="range = '1d'" :class="range === '1d' ? 'bg-[#1E1B4B] text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1 rounded-full font-medium transition-colors">Hari Ini</button>
-                    <button @click="range = '7d'" :class="range === '7d' ? 'bg-[#1E1B4B] text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1 rounded-full font-medium transition-colors">7 Hari</button>
-                    <button @click="range = '30d'" :class="range === '30d' ? 'bg-[#1E1B4B] text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1 rounded-full font-medium transition-colors">30 Hari</button>
+                    <button @click="range = '1d'" :class="range === '1d' ? 'bg-[#5D3A1A] text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1 rounded-full font-medium transition-colors">Hari Ini</button>
+                    <button @click="range = '7d'" :class="range === '7d' ? 'bg-[#5D3A1A] text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1 rounded-full font-medium transition-colors">7 Hari</button>
+                    <button @click="range = '30d'" :class="range === '30d' ? 'bg-[#5D3A1A] text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1 rounded-full font-medium transition-colors">30 Hari</button>
                 </div>
             </div>
 
@@ -115,7 +115,7 @@
             </div>
 
             <div class="space-y-2.5">
-                <a href="{{ route('pos.index') }}" class="flex items-center justify-between rounded-xl bg-indigo-50/90 hover:bg-indigo-100/70 px-4 py-3 transition-colors">
+                <a href="{{ route('pos.index') }}" class="flex items-center justify-between rounded-xl bg-amber-50/90 hover:bg-amber-100/70 px-4 py-3 transition-colors">
                     <div>
                         <div class="text-xs font-semibold text-slate-900">Kasir Prasmanan (POS)</div>
                         <div class="text-[11px] text-slate-500 mt-0.5">QRIS, Tunai, EDC, Transfer Bank</div>
@@ -156,7 +156,7 @@
         <div class="lg:col-span-6 rounded-2xl bg-white border border-slate-200/80 p-5 shadow-2xs">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-sm font-semibold text-slate-900">Peringatan Stok Porsi Menipis</h2>
-                <a href="{{ route('master.menus.index') }}" class="rounded-full bg-indigo-50 text-[#1E1B4B] hover:bg-indigo-100 px-3 py-1 text-xs font-medium transition-colors">Lihat Semua</a>
+                <a href="{{ route('master.menus.index') }}" class="rounded-full bg-amber-50 text-[#5D3A1A] hover:bg-amber-100 px-3 py-1 text-xs font-medium transition-colors">Lihat Semua</a>
             </div>
 
             <div class="overflow-x-auto">
@@ -184,7 +184,7 @@
                                     @endif
                                 </td>
                                 <td class="py-3 text-right">
-                                    <a href="{{ route('master.menus.edit', $item) }}" class="text-slate-500 hover:text-[#1E1B4B] font-medium">Edit</a>
+                                    <a href="{{ route('master.menus.edit', $item) }}" class="text-slate-500 hover:text-[#5D3A1A] font-medium">Edit</a>
                                 </td>
                             </tr>
                         @empty
@@ -223,11 +223,11 @@
                         $day = now()->addDays($offset);
                         $hasEvent = in_array($day->format('Y-m-d'), $upcomingEventDates, true);
                     @endphp
-                    <div class="rounded-xl py-2.5 px-1 relative {{ $offset === 0 ? 'bg-[#1E1B4B] text-white' : ($hasEvent ? 'bg-indigo-50 text-[#1E1B4B] border border-indigo-200' : 'bg-slate-50 text-slate-600') }}">
-                        <div class="text-[11px] {{ $offset === 0 ? 'text-indigo-200' : 'text-slate-400' }}">{{ $day->translatedFormat('D') }}</div>
+                    <div class="rounded-xl py-2.5 px-1 relative {{ $offset === 0 ? 'bg-[#5D3A1A] text-white' : ($hasEvent ? 'bg-amber-50 text-[#5D3A1A] border border-amber-200' : 'bg-slate-50 text-slate-600') }}">
+                        <div class="text-[11px] {{ $offset === 0 ? 'text-amber-200' : 'text-slate-400' }}">{{ $day->translatedFormat('D') }}</div>
                         <div class="text-sm font-bold mt-1 tabular-nums">{{ $day->format('d') }}</div>
                         @if ($hasEvent)
-                            <span class="w-1.5 h-1.5 rounded-full {{ $offset === 0 ? 'bg-emerald-400' : 'bg-[#1E1B4B]' }} mx-auto mt-1 block"></span>
+                            <span class="w-1.5 h-1.5 rounded-full {{ $offset === 0 ? 'bg-emerald-400' : 'bg-[#5D3A1A]' }} mx-auto mt-1 block"></span>
                         @endif
                     </div>
                 @endforeach
@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
             datasets: [{
                 label: 'Pendapatan (Rp)',
                 data: @json($chartValues),
-                backgroundColor: (context) => context.dataIndex === 2 ? '#1E1B4B' : '#312E81',
+                backgroundColor: (context) => context.dataIndex === 2 ? '#5D3A1A' : '#7C4F26',
                 borderRadius: 10,
                 borderSkipped: false,
                 barPercentage: 0.55,

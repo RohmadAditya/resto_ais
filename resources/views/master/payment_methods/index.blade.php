@@ -10,7 +10,7 @@
             <h1 class="text-2xl font-bold text-slate-900">Metode Pembayaran</h1>
             <p class="text-sm text-slate-500 mt-0.5">Pengelolaan metode pembayaran aktif yang tampil pada layar Kasir (POS).</p>
         </div>
-        <a href="{{ route('master.payment-methods.create') }}" class="inline-flex items-center justify-center rounded-full bg-[#1E1B4B] hover:bg-[#27245C] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
+        <a href="{{ route('master.payment-methods.create') }}" class="inline-flex items-center justify-center rounded-full bg-[#5D3A1A] hover:bg-[#442911] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
             + Tambah Metode
         </a>
     </div>
@@ -43,7 +43,7 @@
                                 </span>
                             </td>
                             <td class="py-3.5 text-right">
-                                <a href="{{ route('master.payment-methods.edit', $method) }}" class="inline-flex items-center rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#1E1B4B] px-3 py-1.5 font-semibold transition-colors">Edit</a>
+                                <a href="{{ route('master.payment-methods.edit', $method) }}" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>
                             </td>
                         </tr>
                     @empty

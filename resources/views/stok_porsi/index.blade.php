@@ -18,15 +18,15 @@
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
         <form method="GET" class="flex flex-wrap items-center gap-3">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama menu..."
-                   class="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#1E1B4B] focus:outline-none">
-            <select name="category_id" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
+                   class="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#5D3A1A] focus:outline-none">
+            <select name="category_id" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Kategori</option>
                 @foreach ($categories as $cat)
                     <option value="{{ $cat->id }}" @selected(request('category_id') == $cat->id)>{{ $cat->name }}</option>
                 @endforeach
             </select>
             <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
-                <input type="checkbox" name="low_only" value="1" @checked(request('low_only')) class="rounded border-slate-300 text-[#1E1B4B]">
+                <input type="checkbox" name="low_only" value="1" @checked(request('low_only')) class="rounded border-slate-300 text-[#5D3A1A]">
                 <span>Hanya Stok Menipis / Habis</span>
             </label>
             <button type="submit" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 text-xs font-semibold">Filter</button>
@@ -63,7 +63,7 @@
                                 @endif
                             </td>
                             <td class="py-3.5 text-right">
-                                <button @click="actionType = 'restock'; modalOpen = true" type="button" class="inline-flex items-center rounded-lg bg-[#1E1B4B] hover:bg-[#27245C] text-white px-3 py-1.5 font-semibold">+ Restock</button>
+                                <button @click="actionType = 'restock'; modalOpen = true" type="button" class="inline-flex items-center rounded-lg bg-[#5D3A1A] hover:bg-[#442911] text-white px-3 py-1.5 font-semibold">+ Restock</button>
                                 <button @click="actionType = 'adjustment'; modalOpen = true" type="button" class="inline-flex items-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 font-semibold ml-1">Koreksi</button>
 
                                 {{-- Modal Restock / Adjustment --}}
@@ -77,15 +77,15 @@
                                             <input type="hidden" name="action_type" :value="actionType">
                                             <div>
                                                 <label class="block text-xs font-semibold text-slate-700 mb-1" x-text="actionType === 'restock' ? 'Jumlah Porsi Ditambahkan' : 'Jumlah Stok Fisik Baru'"></label>
-                                                <input type="number" name="quantity" min="0" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#1E1B4B] focus:outline-none">
+                                                <input type="number" name="quantity" min="0" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#5D3A1A] focus:outline-none">
                                             </div>
                                             <div>
                                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan</label>
-                                                <input type="text" name="notes" placeholder="Misal: Masak kloter siang" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
+                                                <input type="text" name="notes" placeholder="Misal: Masak kloter siang" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                                             </div>
                                             <div class="flex justify-end gap-2 pt-2">
                                                 <button @click="modalOpen = false" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600">Batal</button>
-                                                <button type="submit" data-loading-text="Menyimpan..." class="rounded-xl bg-[#1E1B4B] hover:bg-[#27245C] text-white px-4 py-2 text-xs font-semibold">Simpan</button>
+                                                <button type="submit" data-loading-text="Menyimpan..." class="rounded-xl bg-[#5D3A1A] hover:bg-[#442911] text-white px-4 py-2 text-xs font-semibold">Simpan</button>
                                             </div>
                                         </form>
                                     </div>

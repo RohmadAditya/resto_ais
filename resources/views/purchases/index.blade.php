@@ -10,7 +10,7 @@
             <h1 class="text-2xl font-bold text-slate-900">Barang Datang (Pembelian)</h1>
             <p class="text-sm text-slate-500 mt-0.5">Pencatatan penerimaan barang dari supplier berstatus Lunas.</p>
         </div>
-        <a href="{{ route('purchases.create') }}" class="inline-flex items-center justify-center rounded-full bg-[#1E1B4B] hover:bg-[#27245C] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
+        <a href="{{ route('purchases.create') }}" class="inline-flex items-center justify-center rounded-full bg-[#5D3A1A] hover:bg-[#442911] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
             + Catat Barang Datang
         </a>
     </div>
@@ -18,8 +18,8 @@
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
         <form method="GET" class="flex flex-wrap items-center gap-3">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode atau nama bahan..."
-                   class="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#1E1B4B] focus:outline-none">
-            <select name="supplier_id" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
+                   class="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#5D3A1A] focus:outline-none">
+            <select name="supplier_id" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Supplier</option>
                 @foreach ($suppliers as $sup)
                     <option value="{{ $sup->id }}" @selected(request('supplier_id') == $sup->id)>{{ $sup->name }}</option>
@@ -55,7 +55,7 @@
                                 <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">Lunas</span>
                             </td>
                             <td class="py-3.5 text-right">
-                                <a href="{{ route('purchases.edit', $purchase) }}" class="inline-flex items-center rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#1E1B4B] px-3 py-1.5 font-semibold">Edit</a>
+                                <a href="{{ route('purchases.edit', $purchase) }}" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold">Edit</a>
                             </td>
                         </tr>
                     @empty

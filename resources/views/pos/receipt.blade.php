@@ -26,7 +26,7 @@
         .row { display: flex; justify-content: space-between; gap: 8px; }
         .actions { max-width: 340px; margin: 0 auto 16px; display: flex; gap: 8px; justify-content: center; font-family: sans-serif; }
         .btn { padding: 8px 14px; border-radius: 8px; border: 0; cursor: pointer; font-size: 12px; font-weight: 600; text-decoration: none; }
-        .btn-primary { background: #1E1B4B; color: #fff; }
+        .btn-primary { background: #5D3A1A; color: #fff; }
         .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
         @media print {
             body { background: #fff; padding: 0; }

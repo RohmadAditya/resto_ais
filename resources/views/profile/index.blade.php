@@ -36,17 +36,17 @@
             @method('PUT')
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi Saat Ini</label>
-                <input type="password" name="current_password" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#1E1B4B] focus:outline-none">
+                <input type="password" name="current_password" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#5D3A1A] focus:outline-none">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi Baru</label>
-                <input type="password" name="password" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#1E1B4B] focus:outline-none">
+                <input type="password" name="password" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#5D3A1A] focus:outline-none">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Kata Sandi Baru</label>
-                <input type="password" name="password_confirmation" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#1E1B4B] focus:outline-none">
+                <input type="password" name="password_confirmation" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#5D3A1A] focus:outline-none">
             </div>
-            <button type="submit" data-loading-text="Menyimpan..." class="rounded-xl bg-[#1E1B4B] hover:bg-[#27245C] text-white px-5 py-2.5 text-sm font-semibold transition-colors">
+            <button type="submit" data-loading-text="Menyimpan..." class="rounded-xl bg-[#5D3A1A] hover:bg-[#442911] text-white px-5 py-2.5 text-sm font-semibold transition-colors">
                 Simpan Kata Sandi
             </button>
         </form>

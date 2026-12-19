@@ -11,7 +11,7 @@
             <p class="text-sm text-slate-500 mt-0.5">Analisis omzet event terpisah, kontribusi kategori, dan pengawasan piutang.</p>
         </div>
         <a href="{{ route('reservasi.report.export', ['start_date' => $startDate, 'end_date' => $endDate, 'category' => $categoryFilter]) }}"
-           class="inline-flex items-center justify-center rounded-full bg-[#1E1B4B] hover:bg-[#27245C] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
+           class="inline-flex items-center justify-center rounded-full bg-[#5D3A1A] hover:bg-[#442911] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
             Ekspor Laporan (CSV)
         </a>
     </div>
@@ -40,8 +40,8 @@
 
     {{-- 6 KPI Cards --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="rounded-2xl bg-[#1E1B4B] text-white p-5">
-            <div class="text-xs text-indigo-200">Total Kontrak Reservasi</div>
+        <div class="rounded-2xl bg-[#5D3A1A] text-white p-5">
+            <div class="text-xs text-amber-200">Total Kontrak Reservasi</div>
             <div class="text-2xl font-bold mt-2 tabular-nums">Rp {{ number_format($totalContract, 0, ',', '.') }}</div>
         </div>
         <div class="rounded-2xl bg-white border border-slate-200/80 p-5">

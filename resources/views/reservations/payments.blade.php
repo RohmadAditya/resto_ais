@@ -21,8 +21,8 @@
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
         <form method="GET" class="flex flex-wrap items-center gap-3">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode atau nama pemesan..."
-                   class="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#1E1B4B] focus:outline-none">
-            <select name="status" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
+                   class="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#5D3A1A] focus:outline-none">
+            <select name="status" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Status Acara</option>
                 @foreach (\App\Models\Reservation::STATUSES as $key => $label)
                     <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>
@@ -76,7 +76,7 @@
 
                                 @if ($canMutate)
                                     @if ($r->status !== 'cancelled' && $remaining > 0)
-                                        <button @click="payModal = true" type="button" class="inline-flex items-center rounded-lg bg-[#1E1B4B] hover:bg-[#27245C] text-white px-2.5 py-1 font-semibold">+ Bayar</button>
+                                        <button @click="payModal = true" type="button" class="inline-flex items-center rounded-lg bg-[#5D3A1A] hover:bg-[#442911] text-white px-2.5 py-1 font-semibold">+ Bayar</button>
                                     @endif
                                     @if ($r->status === 'cancelled' && $netPaid > 0)
                                         <button @click="refundModal = true" type="button" class="inline-flex items-center rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 font-semibold">Refund</button>
@@ -154,7 +154,7 @@
                                                 </div>
                                                 <div class="flex justify-end gap-2 pt-2">
                                                     <button @click="payModal = false" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600">Batal</button>
-                                                    <button type="submit" data-loading-text="Menyimpan..." class="rounded-xl bg-[#1E1B4B] hover:bg-[#27245C] text-white px-4 py-2 text-xs font-semibold">Simpan</button>
+                                                    <button type="submit" data-loading-text="Menyimpan..." class="rounded-xl bg-[#5D3A1A] hover:bg-[#442911] text-white px-4 py-2 text-xs font-semibold">Simpan</button>
                                                 </div>
                                             </form>
                                         </div>

@@ -10,20 +10,20 @@
             <h1 class="text-2xl font-bold text-slate-900">Barang Rusak / Basi (Waste)</h1>
             <p class="text-sm text-slate-500 mt-0.5">Total Estimasi Kerugian Waste (berdasarkan Harga Jual): <strong class="text-rose-600 tabular-nums">Rp {{ number_format($totalLossAmount, 0, ',', '.') }}</strong></p>
         </div>
-        <a href="{{ route('waste.create') }}" class="inline-flex items-center justify-center rounded-full bg-[#1E1B4B] hover:bg-[#27245C] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
+        <a href="{{ route('waste.create') }}" class="inline-flex items-center justify-center rounded-full bg-[#5D3A1A] hover:bg-[#442911] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
             + Catat Waste
         </a>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
         <form method="GET" class="flex flex-wrap items-center gap-3">
-            <select name="reason" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
+            <select name="reason" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Alasan</option>
                 @foreach (\App\Models\StockMovementWaste::WASTE_REASONS as $key => $label)
                     <option value="{{ $key }}" @selected(request('reason') === $key)>{{ $label }}</option>
                 @endforeach
             </select>
-            <input type="date" name="date" value="{{ request('date') }}" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
+            <input type="date" name="date" value="{{ request('date') }}" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
             <button type="submit" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 text-xs font-semibold">Filter</button>
         </form>
 

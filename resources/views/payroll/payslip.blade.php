@@ -15,7 +15,7 @@
 <body class="bg-slate-100 p-6 text-slate-900">
     <div class="max-w-2xl mx-auto mb-4 flex justify-between items-center no-print">
         <a href="{{ route('payroll.index', ['month' => $record->period_month, 'year' => $record->period_year]) }}" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700">&larr; Kembali ke Payroll</a>
-        <button onclick="window.print()" class="rounded-xl bg-[#1E1B4B] text-white px-5 py-2 text-xs font-semibold">Cetak / Simpan PDF</button>
+        <button onclick="window.print()" class="rounded-xl bg-[#5D3A1A] text-white px-5 py-2 text-xs font-semibold">Cetak / Simpan PDF</button>
     </div>
 
     <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-8 shadow-sm space-y-6">
@@ -23,7 +23,7 @@
             <div class="flex items-center gap-3">
                 <img src="{{ asset('images/logo-bu-ais.jpg') }}" alt="Logo Bu Ais" class="w-12 h-12 rounded-xl object-contain bg-white border border-slate-100 shrink-0">
                 <div>
-                    <h1 class="text-xl font-bold text-[#1E1B4B]">{{ $setting->restaurant_name }}</h1>
+                    <h1 class="text-xl font-bold text-[#5D3A1A]">{{ $setting->restaurant_name }}</h1>
                     <p class="text-xs text-slate-500 mt-0.5">{{ $setting->address ?? 'Outlet Pusat' }}</p>
                 </div>
             </div>
@@ -77,7 +77,7 @@
                 </div>
             @endif
 
-            <div class="flex justify-between pt-3 text-base font-bold text-[#1E1B4B]">
+            <div class="flex justify-between pt-3 text-base font-bold text-[#5D3A1A]">
                 <span>Gaji Bersih (Take-Home Pay)</span>
                 <span class="tabular-nums">Rp {{ number_format($record->net_salary, 0, ',', '.') }}</span>
             </div>

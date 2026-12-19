@@ -10,7 +10,7 @@
             <h1 class="text-2xl font-bold text-slate-900">Daftar &amp; Jadwal Reservasi</h1>
             <p class="text-sm text-slate-500 mt-0.5">Pesanan acara terisolasi dari omzet &amp; stok harian POS.</p>
         </div>
-        <a href="{{ route('reservasi.create') }}" class="inline-flex items-center justify-center rounded-full bg-[#1E1B4B] hover:bg-[#27245C] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
+        <a href="{{ route('reservasi.create') }}" class="inline-flex items-center justify-center rounded-full bg-[#5D3A1A] hover:bg-[#442911] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
             + Tambah Reservasi
         </a>
     </div>
@@ -18,14 +18,14 @@
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
         <form method="GET" class="flex flex-wrap items-center gap-3">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode, pemesan, telepon..."
-                   class="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#1E1B4B] focus:outline-none">
-            <select name="category" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
+                   class="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#5D3A1A] focus:outline-none">
+            <select name="category" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Kategori</option>
                 @foreach ($categories as $cat)
                     <option value="{{ $cat }}" @selected(request('category') === $cat)>{{ $cat }}</option>
                 @endforeach
             </select>
-            <select name="status" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
+            <select name="status" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Status</option>
                 @foreach (\App\Models\Reservation::STATUSES as $key => $label)
                     <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>
@@ -65,13 +65,13 @@
                             <td class="py-3.5 text-right font-bold tabular-nums text-slate-800">Rp {{ number_format($r->total_contract_value, 0, ',', '.') }}</td>
                             <td class="py-3.5">
                                 <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold
-                                    {{ $r->status === 'completed' ? 'bg-emerald-50 text-emerald-700' : ($r->status === 'cancelled' ? 'bg-rose-50 text-rose-700' : 'bg-indigo-50 text-[#1E1B4B]') }}">
+                                    {{ $r->status === 'completed' ? 'bg-emerald-50 text-emerald-700' : ($r->status === 'cancelled' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-[#5D3A1A]') }}">
                                     {{ $r->statusLabel() }}
                                 </span>
                             </td>
                             <td class="py-3.5 text-[11px] font-semibold text-slate-600">{{ $r->receivableStatus() }}</td>
                             <td class="py-3.5 text-right">
-                                <a href="{{ route('reservasi.edit', $r) }}" class="inline-flex items-center rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#1E1B4B] px-3 py-1.5 font-semibold">Edit</a>
+                                <a href="{{ route('reservasi.edit', $r) }}" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold">Edit</a>
                             </td>
                         </tr>
                     @empty

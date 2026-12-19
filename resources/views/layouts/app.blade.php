@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F8FAFC] text-slate-900 antialiased" x-data="{ sidebarOpen: false }">
+<body class="bg-[#FAF8F5] text-slate-900 antialiased" x-data="{ sidebarOpen: false }">
     <div class="min-h-screen flex">
         {{-- Mobile Sidebar Backdrop --}}
         <div
@@ -41,9 +41,9 @@
                 @endif
 
                 @if (session('info'))
-                    <div x-data="{ show: true }" x-show="show" class="mb-5 flex items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
+                    <div x-data="{ show: true }" x-show="show" class="mb-5 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                         <span>{{ session('info') }}</span>
-                        <button @click="show = false" class="text-indigo-600 hover:text-indigo-800">&times;</button>
+                        <button @click="show = false" class="text-amber-700 hover:text-amber-900">&times;</button>
                     </div>
                 @endif
 

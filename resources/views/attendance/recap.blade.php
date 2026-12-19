@@ -64,9 +64,9 @@
                                     {{ $att->statusLabel() }}
                                 </span>
                             </td>
-                            <td class="py-3.5 text-right font-bold tabular-nums text-[#1E1B4B]">{{ number_format($att->approved_overtime_hours, 1) }} jam</td>
+                            <td class="py-3.5 text-right font-bold tabular-nums text-[#5D3A1A]">{{ number_format($att->approved_overtime_hours, 1) }} jam</td>
                             <td class="py-3.5 text-right">
-                                <button @click="editModal = true" type="button" class="inline-flex items-center rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#1E1B4B] px-3 py-1.5 font-semibold">
+                                <button @click="editModal = true" type="button" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold">
                                     Koreksi / Lembur
                                 </button>
 
@@ -111,7 +111,7 @@
                                             </div>
                                             <div class="flex justify-end gap-2 pt-2">
                                                 <button @click="editModal = false" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600">Batal</button>
-                                                <button type="submit" data-loading-text="Menyimpan..." class="rounded-xl bg-[#1E1B4B] hover:bg-[#27245C] text-white px-4 py-2 text-xs font-semibold">Simpan</button>
+                                                <button type="submit" data-loading-text="Menyimpan..." class="rounded-xl bg-[#5D3A1A] hover:bg-[#442911] text-white px-4 py-2 text-xs font-semibold">Simpan</button>
                                             </div>
                                         </form>
                                     </div>

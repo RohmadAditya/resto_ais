@@ -40,7 +40,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="relative flex-1">
                     <input type="text" x-model="search" placeholder="Cari lauk prasmanan, minuman, atau paket..."
-                           class="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-9 pr-4 py-2.5 text-sm focus:bg-white focus:border-[#1E1B4B] focus:outline-none">
+                           class="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-9 pr-4 py-2.5 text-sm focus:bg-white focus:border-[#5D3A1A] focus:outline-none">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
                 <div class="flex items-center gap-2 text-[11px] text-slate-500">
@@ -52,13 +52,13 @@
             {{-- Filter Kategori --}}
             <div class="flex items-center gap-2 overflow-x-auto pb-1">
                 <button @click="selectedCategory = null"
-                        :class="selectedCategory === null ? 'bg-[#1E1B4B] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                        :class="selectedCategory === null ? 'bg-[#5D3A1A] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
                         class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors">
                     Semua
                 </button>
                 @foreach ($categories as $cat)
                     <button @click="selectedCategory = {{ $cat->id }}"
-                            :class="selectedCategory === {{ $cat->id }} ? 'bg-[#1E1B4B] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                            :class="selectedCategory === {{ $cat->id }} ? 'bg-[#5D3A1A] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
                             class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors">
                         {{ $cat->name }}
                     </button>
@@ -79,7 +79,7 @@
                     type="button"
                     @click="addToCart(menu)"
                     :disabled="isOutOfStock(menu)"
-                    :class="isOutOfStock(menu) ? 'opacity-55 cursor-not-allowed bg-slate-50' : 'hover:border-[#1E1B4B] hover:shadow-sm bg-white'"
+                    :class="isOutOfStock(menu) ? 'opacity-55 cursor-not-allowed bg-slate-50' : 'hover:border-[#5D3A1A] hover:shadow-sm bg-white'"
                     class="text-left rounded-2xl border border-slate-200/80 p-3.5 transition-all flex flex-col justify-between min-h-[132px]"
                 >
                     <div>
@@ -102,8 +102,8 @@
                     </div>
 
                     <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between">
-                        <span class="text-sm font-bold text-[#1E1B4B] tabular-nums" x-text="formatRupiah(menu.selling_price)"></span>
-                        <span x-show="!isOutOfStock(menu)" class="w-6 h-6 rounded-full bg-indigo-50 text-[#1E1B4B] flex items-center justify-center text-xs font-bold">+</span>
+                        <span class="text-sm font-bold text-[#5D3A1A] tabular-nums" x-text="formatRupiah(menu.selling_price)"></span>
+                        <span x-show="!isOutOfStock(menu)" class="w-6 h-6 rounded-full bg-amber-50 text-[#5D3A1A] flex items-center justify-center text-xs font-bold">+</span>
                     </div>
                 </button>
             </template>
@@ -156,7 +156,7 @@
                 <span>PB1 (<span x-text="pb1Rate"></span>%)</span>
                 <span class="font-semibold tabular-nums" x-text="formatRupiah(pb1Amount)"></span>
             </div>
-            <div class="flex justify-between text-base font-bold text-[#1E1B4B] pt-1.5 border-t border-slate-100">
+            <div class="flex justify-between text-base font-bold text-[#5D3A1A] pt-1.5 border-t border-slate-100">
                 <span>Grand Total</span>
                 <span class="tabular-nums" x-text="formatRupiah(grandTotal)"></span>
             </div>
@@ -171,7 +171,7 @@
                         <button
                             type="button"
                             @click="selectedPaymentId = pm.id"
-                            :class="selectedPaymentId === pm.id ? 'bg-[#1E1B4B] text-white border-[#1E1B4B]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
+                            :class="selectedPaymentId === pm.id ? 'bg-[#5D3A1A] text-white border-[#5D3A1A]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
                             class="rounded-xl border px-3 py-2 text-xs font-semibold text-left transition-colors truncate"
                             x-text="pm.name"
                         ></button>
@@ -183,9 +183,9 @@
             <div x-show="activePaymentMethod?.type === 'cash'" class="space-y-2">
                 <label class="block text-xs font-semibold text-slate-700">Uang Tunai Diterima (Rp)</label>
                 <input type="number" x-model.number="cashReceived" min="0" step="500"
-                       class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-semibold tabular-nums focus:border-[#1E1B4B] focus:outline-none">
+                       class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-semibold tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 <div class="flex flex-wrap gap-1.5">
-                    <button type="button" @click="cashReceived = grandTotal" class="rounded-lg bg-indigo-50 text-[#1E1B4B] px-2.5 py-1 text-[11px] font-semibold">Uang Pas</button>
+                    <button type="button" @click="cashReceived = grandTotal" class="rounded-lg bg-amber-50 text-[#5D3A1A] px-2.5 py-1 text-[11px] font-semibold">Uang Pas</button>
                     <button type="button" @click="cashReceived = 20000" class="rounded-lg bg-slate-100 text-slate-700 px-2.5 py-1 text-[11px] font-semibold">20rb</button>
                     <button type="button" @click="cashReceived = 50000" class="rounded-lg bg-slate-100 text-slate-700 px-2.5 py-1 text-[11px] font-semibold">50rb</button>
                     <button type="button" @click="cashReceived = 100000" class="rounded-lg bg-slate-100 text-slate-700 px-2.5 py-1 text-[11px] font-semibold">100rb</button>
@@ -204,7 +204,7 @@
                     <span x-show="activePaymentMethod?.requires_reference" class="text-rose-500">*</span>
                 </label>
                 <input type="text" x-model="paymentReference" placeholder="Opsional / Wajib untuk EDC & Transfer"
-                       class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
+                       class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
             </div>
 
             <div x-show="checkoutError" x-cloak class="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700" x-text="checkoutError"></div>
@@ -213,8 +213,8 @@
                 type="button"
                 @click="submitCheckout()"
                 :disabled="isSubmitting || cart.length === 0"
-                :class="(isSubmitting || cart.length === 0) ? 'opacity-60 cursor-not-allowed' : 'hover:bg-[#27245C]'"
-                class="w-full rounded-xl bg-[#1E1B4B] text-white py-3 text-sm font-bold transition-colors shadow-xs"
+                :class="(isSubmitting || cart.length === 0) ? 'opacity-60 cursor-not-allowed' : 'hover:bg-[#442911]'"
+                class="w-full rounded-xl bg-[#5D3A1A] text-white py-3 text-sm font-bold transition-colors shadow-xs"
             >
                 <span x-text="isSubmitting ? 'Memproses Transaksi...' : 'Bayar & Cetak Struk'"></span>
             </button>

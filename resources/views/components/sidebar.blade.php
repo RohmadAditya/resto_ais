@@ -36,7 +36,7 @@
         {{-- 1. Dashboard (Standalone - Owner & Supervisor) --}}
         @if (in_array($role, ['owner', 'supervisor']))
             <a href="{{ route('dashboard') }}"
-               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-[#1E1B4B] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-[#5D3A1A] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                 <span>Dashboard</span>
             </a>
@@ -53,8 +53,8 @@
                     <svg :class="open ? 'rotate-90' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
                 <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
-                    <a href="{{ route('pos.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('pos.index') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Kasir (POS)</a>
-                    <a href="{{ route('pos.history') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('pos.history') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Riwayat Transaksi &amp; Void</a>
+                    <a href="{{ route('pos.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('pos.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Kasir (POS)</a>
+                    <a href="{{ route('pos.history') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('pos.history') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Riwayat Transaksi &amp; Void</a>
                 </div>
             </div>
         @endif
@@ -70,9 +70,9 @@
                     <svg :class="open ? 'rotate-90' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
                 <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
-                    <a href="{{ route('purchases.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('purchases.index') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Barang Datang</a>
-                    <a href="{{ route('stok-porsi.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('stok-porsi.index') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Stok Porsi Menu</a>
-                    <a href="{{ route('waste.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('waste.index') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Barang Rusak / Waste</a>
+                    <a href="{{ route('purchases.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('purchases.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Barang Datang</a>
+                    <a href="{{ route('stok-porsi.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('stok-porsi.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Stok Porsi Menu</a>
+                    <a href="{{ route('waste.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('waste.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Barang Rusak / Waste</a>
                 </div>
             </div>
         @endif
@@ -88,10 +88,10 @@
                     <svg :class="open ? 'rotate-90' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
                 <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
-                    <a href="{{ route('reservasi.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('reservasi.index') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Daftar &amp; Jadwal</a>
-                    <a href="{{ route('reservasi.payments') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('reservasi.payments') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pembayaran &amp; Refund</a>
+                    <a href="{{ route('reservasi.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('reservasi.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Daftar &amp; Jadwal</a>
+                    <a href="{{ route('reservasi.payments') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('reservasi.payments') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pembayaran &amp; Refund</a>
                     @if (in_array($role, ['owner', 'supervisor']))
-                        <a href="{{ route('reservasi.report') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('reservasi.report') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Laporan Reservasi</a>
+                        <a href="{{ route('reservasi.report') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('reservasi.report') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Laporan Reservasi</a>
                     @endif
                 </div>
             </div>
@@ -107,13 +107,13 @@
                 <svg :class="open ? 'rotate-90' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
             <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
-                <a href="{{ route('absensi.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('absensi.index') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Absensi Harian</a>
+                <a href="{{ route('absensi.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('absensi.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Absensi Harian</a>
                 @if (in_array($role, ['owner', 'supervisor']))
-                    <a href="{{ route('absensi.recap') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('absensi.recap') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Rekap Kehadiran</a>
+                    <a href="{{ route('absensi.recap') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('absensi.recap') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Rekap Kehadiran</a>
                 @endif
                 @if ($role === 'owner')
-                    <a href="{{ route('payroll.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('payroll.index') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Payroll &amp; Slip Gaji</a>
-                    <a href="{{ route('payroll.components') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('payroll.components') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Komponen Gaji</a>
+                    <a href="{{ route('payroll.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('payroll.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Payroll &amp; Slip Gaji</a>
+                    <a href="{{ route('payroll.components') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('payroll.components') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Komponen Gaji</a>
                 @endif
             </div>
         </div>
@@ -129,7 +129,7 @@
                     <svg :class="open ? 'rotate-90' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
                 <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
-                    <a href="{{ route('reports.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('reports.index') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pusat Laporan</a>
+                    <a href="{{ route('reports.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('reports.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pusat Laporan</a>
                 </div>
             </div>
         @endif
@@ -151,13 +151,13 @@
                 </button>
                 <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
                     @if (in_array($role, ['owner', 'supervisor']))
-                        <a href="{{ route('master.categories.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.categories.*') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Kategori Menu</a>
-                        <a href="{{ route('master.menus.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.menus.*') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Menu &amp; Paket</a>
+                        <a href="{{ route('master.categories.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.categories.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Kategori Menu</a>
+                        <a href="{{ route('master.menus.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.menus.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Menu &amp; Paket</a>
                     @endif
-                    <a href="{{ route('master.suppliers.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.suppliers.*') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Data Supplier</a>
+                    <a href="{{ route('master.suppliers.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.suppliers.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Data Supplier</a>
                     @if ($role === 'owner')
-                        <a href="{{ route('master.payment-methods.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.payment-methods.*') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Metode Pembayaran</a>
-                        <a href="{{ route('master.employees.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.employees.*') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pegawai &amp; Hak Akses</a>
+                        <a href="{{ route('master.payment-methods.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.payment-methods.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Metode Pembayaran</a>
+                        <a href="{{ route('master.employees.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.employees.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pegawai &amp; Hak Akses</a>
                     @endif
                 </div>
             </div>
@@ -174,7 +174,7 @@
                     <svg :class="open ? 'rotate-90' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
                 <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
-                    <a href="{{ route('settings.resto.edit') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('settings.resto.*') ? 'bg-indigo-50 text-[#1E1B4B] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pengaturan Resto</a>
+                    <a href="{{ route('settings.resto.edit') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('settings.resto.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pengaturan Resto</a>
                 </div>
             </div>
         @endif
@@ -182,11 +182,11 @@
 
     {{-- Bottom Profile Card (Nexora Style) --}}
     <div class="p-3.5 shrink-0">
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1E1B4B] to-[#312E81] p-4 text-white shadow-md">
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#5D3A1A] to-[#7C4F26] p-4 text-white shadow-md">
             <div class="absolute -right-6 -bottom-6 w-20 h-20 rounded-full bg-white/10 pointer-events-none"></div>
-            <div class="text-[11px] font-medium text-indigo-200">Outlet Pusat</div>
+            <div class="text-[11px] font-medium text-amber-200">Outlet Pusat</div>
             <div class="font-semibold text-sm truncate mt-0.5">{{ $user->name }}</div>
-            <div class="text-[11px] text-indigo-300 mb-3">{{ $user->roleLabel() }}</div>
+            <div class="text-[11px] text-amber-300 mb-3">{{ $user->roleLabel() }}</div>
             <a href="{{ route('absensi.index') }}" class="inline-flex items-center justify-center w-full gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-1.5 text-xs font-medium text-white transition-colors">
                 <span>Absensi Saya</span>
                 <span>&rarr;</span>

@@ -10,7 +10,7 @@
             <h1 class="text-2xl font-bold text-slate-900">Pengaturan Komponen Gaji</h1>
             <p class="text-sm text-slate-500 mt-0.5">Formula dinamis tunjangan makan, transport, lembur, dan potongan keterlambatan/alpha.</p>
         </div>
-        <a href="{{ route('payroll.components.create') }}" class="inline-flex items-center justify-center rounded-full bg-[#1E1B4B] hover:bg-[#27245C] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
+        <a href="{{ route('payroll.components.create') }}" class="inline-flex items-center justify-center rounded-full bg-[#5D3A1A] hover:bg-[#442911] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
             + Tambah Komponen
         </a>
     </div>
@@ -45,7 +45,7 @@
                                 </span>
                             </td>
                             <td class="py-3.5 text-right">
-                                <a href="{{ route('payroll.components.edit', $comp) }}" class="inline-flex items-center rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#1E1B4B] px-3 py-1.5 font-semibold">Edit</a>
+                                <a href="{{ route('payroll.components.edit', $comp) }}" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold">Edit</a>
                             </td>
                         </tr>
                     @empty

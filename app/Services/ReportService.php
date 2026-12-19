@@ -110,7 +110,7 @@ class ReportService
                 'subtitle' => 'Rekap omzet POS, PB1, metode bayar & Void',
                 'kpi_main' => 'Rp '.number_format($posOmzet, 0, ',', '.'),
                 'kpi_sub' => "{$posCount} Transaksi Sukses",
-                'accent' => 'bg-indigo-50 text-[#1E1B4B]',
+                'accent' => 'bg-amber-50 text-[#5D3A1A]',
                 'owner_only' => false,
             ],
             'reservasi-event' => [
@@ -178,7 +178,7 @@ class ReportService
                     'subtitle' => 'Pendapatan POS & Event dikurangi beban operasional',
                     'kpi_main' => 'Rp '.number_format($netProfit, 0, ',', '.'),
                     'kpi_sub' => "Margin Laba: {$margin}%",
-                    'accent' => 'bg-[#1E1B4B] text-white',
+                    'accent' => 'bg-[#5D3A1A] text-white',
                     'owner_only' => true,
                 ],
                 'arus-kas' => [
@@ -187,7 +187,7 @@ class ReportService
                     'subtitle' => 'Mutasi kas masuk per kanal vs kas keluar',
                     'kpi_main' => 'Rp '.number_format($netCashFlow, 0, ',', '.'),
                     'kpi_sub' => 'Masuk: Rp '.number_format($cashIn, 0, ',', '.'),
-                    'accent' => 'bg-indigo-50 text-[#1E1B4B]',
+                    'accent' => 'bg-amber-50 text-[#5D3A1A]',
                     'owner_only' => true,
                 ],
                 'absensi-payroll' => [

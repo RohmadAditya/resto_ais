@@ -8,9 +8,9 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-slate-900">Riwayat Transaksi &amp; Void</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Omzet POS Bersih Hari Ini: <strong class="text-[#1E1B4B] tabular-nums">Rp {{ number_format($todayNetOmzet, 0, ',', '.') }}</strong></p>
+            <p class="text-sm text-slate-500 mt-0.5">Omzet POS Bersih Hari Ini: <strong class="text-[#5D3A1A] tabular-nums">Rp {{ number_format($todayNetOmzet, 0, ',', '.') }}</strong></p>
         </div>
-        <a href="{{ route('pos.index') }}" class="inline-flex items-center justify-center rounded-full bg-[#1E1B4B] hover:bg-[#27245C] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
+        <a href="{{ route('pos.index') }}" class="inline-flex items-center justify-center rounded-full bg-[#5D3A1A] hover:bg-[#442911] text-white px-5 py-2.5 text-xs font-semibold transition-colors">
             + Transaksi Baru
         </a>
     </div>
@@ -18,9 +18,9 @@
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
         <form method="GET" class="flex flex-wrap items-center gap-3">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode transaksi..."
-                   class="w-full sm:w-56 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#1E1B4B] focus:outline-none">
-            <input type="date" name="date" value="{{ request('date') }}" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
-            <select name="status" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
+                   class="w-full sm:w-56 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:bg-white focus:border-[#5D3A1A] focus:outline-none">
+            <input type="date" name="date" value="{{ request('date') }}" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
+            <select name="status" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Status</option>
                 <option value="completed" @selected(request('status') === 'completed')>Selesai</option>
                 <option value="void" @selected(request('status') === 'void')>Void</option>
@@ -71,7 +71,7 @@
                                             @csrf
                                             <div>
                                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Alasan Void <span class="text-rose-500">*</span></label>
-                                                <input type="text" name="void_reason" required minlength="3" placeholder="Misal: Salah input menu" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#1E1B4B] focus:outline-none">
+                                                <input type="text" name="void_reason" required minlength="3" placeholder="Misal: Salah input menu" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                                             </div>
                                             <div class="flex justify-end gap-2 pt-2">
                                                 <button @click="voidModal = false" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600">Batal</button>
