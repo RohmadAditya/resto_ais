@@ -204,7 +204,7 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <div class="text-xs font-medium text-slate-400">Jadwal Reservasi 7 Hari</div>
-                    <div class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0 Acara</div>
+                    <div class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{{ $upcomingReservationsCount }} Acara</div>
                     <div class="text-xs text-slate-400 mt-0.5">Terisolasi dari omzet &amp; stok harian POS</div>
                 </div>
                 <div class="rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2 text-xs">
@@ -214,17 +214,23 @@
                     </div>
                     <div class="flex items-center justify-between gap-4 mt-1">
                         <span class="text-slate-400">Sisa Piutang:</span>
-                        <span class="font-semibold text-slate-700 tabular-nums">Rp 0</span>
+                        <span class="font-semibold text-slate-700 tabular-nums">Rp {{ number_format($totalReservationReceivable, 0, ',', '.') }}</span>
                     </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-7 gap-2 mt-6 pt-4 border-t border-slate-100 text-center">
                 @foreach (range(0, 6) as $offset)
-                    @php $day = now()->addDays($offset); @endphp
-                    <div class="rounded-xl py-2.5 px-1 {{ $offset === 0 ? 'bg-[#1E1B4B] text-white' : 'bg-slate-50 text-slate-600' }}">
+                    @php
+                        $day = now()->addDays($offset);
+                        $hasEvent = in_array($day->format('Y-m-d'), $upcomingEventDates, true);
+                    @endphp
+                    <div class="rounded-xl py-2.5 px-1 relative {{ $offset === 0 ? 'bg-[#1E1B4B] text-white' : ($hasEvent ? 'bg-indigo-50 text-[#1E1B4B] border border-indigo-200' : 'bg-slate-50 text-slate-600') }}">
                         <div class="text-[11px] {{ $offset === 0 ? 'text-indigo-200' : 'text-slate-400' }}">{{ $day->translatedFormat('D') }}</div>
                         <div class="text-sm font-bold mt-1 tabular-nums">{{ $day->format('d') }}</div>
+                        @if ($hasEvent)
+                            <span class="w-1.5 h-1.5 rounded-full {{ $offset === 0 ? 'bg-emerald-400' : 'bg-[#1E1B4B]' }} mx-auto mt-1 block"></span>
+                        @endif
                     </div>
                 @endforeach
             </div>

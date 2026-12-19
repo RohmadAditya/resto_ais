@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MenuItem;
 use App\Models\PaymentMethod;
 use App\Models\PosTransaction;
+use App\Models\Reservation;
 use App\Models\RestaurantSetting;
 use App\Models\Supplier;
 use App\Models\User;
@@ -57,6 +58,24 @@ class DashboardController extends Controller
             $sevenDayTotal += $dayTotal;
         }
 
+        // Jadwal Reservasi 7 hari ke depan (riil dari MySQL)
+        $upcomingReservations = Reservation::with('payments')
+            ->whereBetween('event_date', [today(), today()->addDays(6)])
+            ->where('status', '!=', 'cancelled')
+            ->orderBy('event_date')
+            ->get();
+
+        $upcomingEventDates = $upcomingReservations
+            ->map(fn (Reservation $r) => $r->event_date->format('Y-m-d'))
+            ->unique()
+            ->values()
+            ->all();
+
+        $totalReservationReceivable = (float) Reservation::with('payments')
+            ->where('status', '!=', 'cancelled')
+            ->get()
+            ->sum(fn (Reservation $r) => $r->remainingBalance());
+
         return view('dashboard.index', [
             'setting' => $setting,
             'lowStockItems' => $lowStockItems,
@@ -70,6 +89,9 @@ class DashboardController extends Controller
             'sevenDayTotal' => $sevenDayTotal,
             'chartLabels' => $chartLabels,
             'chartValues' => $chartValues,
+            'upcomingReservationsCount' => $upcomingReservations->count(),
+            'upcomingEventDates' => $upcomingEventDates,
+            'totalReservationReceivable' => $totalReservationReceivable,
         ]);
     }
 }

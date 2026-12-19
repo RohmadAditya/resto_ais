@@ -64,16 +64,26 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::post('/waste', [\App\Http\Controllers\WasteController::class, 'store'])->middleware('idempotent')->name('waste.store');
     });
 
-    // 4. Reservasi & Event (Placeholder Fase 3)
-    Route::get('/reservasi', fn () => app(ModulePlaceholderController::class)->show('Daftar & Jadwal Reservasi', 'Fase 3', 'Pendaftaran pesanan acara (Wedding, Arisan, Meeting) terpisah dari omzet & stok harian POS.'))
-        ->middleware('role:owner,supervisor,pelayan')
-        ->name('reservasi.index');
-    Route::get('/reservasi/pembayaran', fn () => app(ModulePlaceholderController::class)->show('Pembayaran, Pelunasan & Refund', 'Fase 3', 'Pengawasan piutang DP, pelunasan, dan refund pembatalan acara. Pelayan memiliki akses lihat status (Read-Only).'))
-        ->middleware('role:owner,supervisor,pelayan')
-        ->name('reservasi.payments');
-    Route::get('/reservasi/laporan', fn () => app(ModulePlaceholderController::class)->show('Laporan Reservasi', 'Fase 3', 'Analisis omzet event, kontribusi kategori acara, dan pemantauan jatuh tempo pelunasan.'))
-        ->middleware('role:owner,supervisor')
-        ->name('reservasi.report');
+    // 4. Reservasi & Event (Fase 3)
+    Route::middleware('role:owner,supervisor,pelayan')->group(function () {
+        Route::get('/reservasi', [\App\Http\Controllers\ReservationController::class, 'index'])->name('reservasi.index');
+        Route::get('/reservasi/tambah', [\App\Http\Controllers\ReservationController::class, 'create'])->name('reservasi.create');
+        Route::post('/reservasi', [\App\Http\Controllers\ReservationController::class, 'store'])->middleware('idempotent')->name('reservasi.store');
+        Route::get('/reservasi/{reservation}/edit', [\App\Http\Controllers\ReservationController::class, 'edit'])->name('reservasi.edit');
+        Route::put('/reservasi/{reservation}', [\App\Http\Controllers\ReservationController::class, 'update'])->middleware('idempotent')->name('reservasi.update');
+        Route::delete('/reservasi/{reservation}', [\App\Http\Controllers\ReservationController::class, 'destroy'])->middleware('idempotent')->name('reservasi.destroy');
+
+        // Pelayan hanya bisa melihat status DP & pelunasan (Read-Only)
+        Route::get('/reservasi/pembayaran', [\App\Http\Controllers\ReservationPaymentController::class, 'index'])->name('reservasi.payments');
+    });
+
+    Route::middleware('role:owner,supervisor')->group(function () {
+        Route::post('/reservasi/{reservation}/pembayaran', [\App\Http\Controllers\ReservationPaymentController::class, 'storePayment'])->middleware('idempotent')->name('reservasi.payments.store');
+        Route::post('/reservasi/{reservation}/refund', [\App\Http\Controllers\ReservationPaymentController::class, 'storeRefund'])->middleware('idempotent')->name('reservasi.refund.store');
+
+        Route::get('/reservasi/laporan', [\App\Http\Controllers\ReservationReportController::class, 'index'])->name('reservasi.report');
+        Route::get('/reservasi/laporan/ekspor', [\App\Http\Controllers\ReservationReportController::class, 'exportCsv'])->name('reservasi.report.export');
+    });
 
     // 5. SDM & Payroll (Placeholder Fase 4)
     Route::get('/absensi', fn () => app(ModulePlaceholderController::class)->show('Absensi Harian', 'Fase 4', 'Presensi Clock-In & Clock-Out mandiri via kamera swafoto (WebRTC) dan validasi radius GPS multi-shift.'))
