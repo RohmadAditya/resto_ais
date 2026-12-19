@@ -30,7 +30,7 @@ return new class extends Migration
             $table->string('correction_notes', 255)->nullable();
             $table->timestamps();
 
-            $table->unique(['employee_id', 'attendance_date', 'shift_id'], 'attendances_emp_date_shift_unique');
+            $table->unique(['employee_id', 'attendance_date'], 'attendances_emp_date_unique');
         });
 
         Schema::create('payroll_components', function (Blueprint $table) {

@@ -64,6 +64,16 @@ class AttendanceService
         $lateThreshold = $shiftStart->copy()->addMinutes($shift->late_tolerance_minutes);
         $status = $now->gt($lateThreshold) ? 'late' : 'on_time';
 
+        $alreadyClockedIn = Attendance::where('employee_id', $employee->id)
+            ->whereDate('attendance_date', $today)
+            ->exists();
+
+        if ($alreadyClockedIn) {
+            throw ValidationException::withMessages([
+                'shift_id' => 'Anda sudah melakukan Clock-In hari ini. Maksimal 1 shift per hari; jam tambahan dicatat sebagai lembur manual.',
+            ]);
+        }
+
         try {
             $attendance = Attendance::create([
                 'employee_id' => $employee->id,
@@ -81,7 +91,7 @@ class AttendanceService
             ]);
         } catch (QueryException) {
             throw ValidationException::withMessages([
-                'shift_id' => "Anda sudah melakukan Clock-In untuk {$shift->name} hari ini.",
+                'shift_id' => 'Anda sudah melakukan Clock-In hari ini. Maksimal 1 shift per hari.',
             ]);
         }
 
