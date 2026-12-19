@@ -93,12 +93,25 @@ window.initAutoNumeric = (el, presetOverride = null, optionsOverride = {}) => {
         }
     }
 
+    // AutoNumeric melempar error jika emptyInputBehavior === 'zero' tetapi 0 berada di luar [minimumValue, maximumValue]
+    if (
+        opts.emptyInputBehavior === 'zero' &&
+        (Number(opts.minimumValue) > 0 || Number(opts.maximumValue) < 0)
+    ) {
+        opts.emptyInputBehavior = 'null';
+    }
+
+    // Normalize nilai awal dari blade (contoh "1500000.00" atau "10.50")
+    const rawInitial = el.value;
+    const an = new AutoNumeric(el, opts);
+    anInstances.set(el, an);
+
     // Jika input memiliki attribute name, pindahkan ke companion hidden input
     // agar server selalu menerima angka mentah (contoh: "1500000" / "12.5").
+    // Dilakukan setelah AutoNumeric berhasil diinisialisasi agar name tidak hilang jika gagal.
     const fieldName = el.getAttribute('name');
-    let hidden = null;
     if (fieldName) {
-        hidden = document.createElement('input');
+        const hidden = document.createElement('input');
         hidden.type = 'hidden';
         hidden.name = fieldName;
         hidden.dataset.anHiddenFor = fieldName;
@@ -106,11 +119,6 @@ window.initAutoNumeric = (el, presetOverride = null, optionsOverride = {}) => {
         el.insertAdjacentElement('afterend', hidden);
         anHiddenInputs.set(el, hidden);
     }
-
-    // Normalize nilai awal dari blade (contoh "1500000.00" atau "10.50")
-    const rawInitial = el.value;
-    const an = new AutoNumeric(el, opts);
-    anInstances.set(el, an);
 
     if (rawInitial !== '' && rawInitial !== null && rawInitial !== undefined) {
         an.set(rawInitial);
@@ -149,6 +157,12 @@ window.setAutoNumericValue = (el, value, opts = {}) => {
         updateOpts.maximumValue = String(opts.max);
     }
     if (Object.keys(updateOpts).length > 0) {
+        const settings = an.getSettings();
+        const nextMin = updateOpts.minimumValue !== undefined ? Number(updateOpts.minimumValue) : Number(settings.minimumValue);
+        const nextMax = updateOpts.maximumValue !== undefined ? Number(updateOpts.maximumValue) : Number(settings.maximumValue);
+        if (settings.emptyInputBehavior === 'zero' && (nextMin > 0 || nextMax < 0)) {
+            updateOpts.emptyInputBehavior = 'null';
+        }
         an.update(updateOpts);
     }
 

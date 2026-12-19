@@ -7,6 +7,7 @@ use App\Http\Controllers\MenuCategoryController;
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\ModulePlaceholderController;
 use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\WorkShiftController;
 use App\Http\Controllers\RestaurantSettingController;
 use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Auth;
@@ -171,6 +172,11 @@ Route::middleware(['auth', 'role'])->group(function () {
             Route::put('/pegawai/{employee}', [EmployeeController::class, 'update'])->middleware('idempotent')->name('employees.update');
             Route::put('/pegawai/{employee}/reset-password', [EmployeeController::class, 'resetPassword'])->middleware('idempotent')->name('employees.reset-password');
             Route::delete('/pegawai/{employee}', [EmployeeController::class, 'destroy'])->middleware('idempotent')->name('employees.destroy');
+
+            Route::get('/shift-kerja', [WorkShiftController::class, 'index'])->name('shifts.index');
+            Route::post('/shift-kerja', [WorkShiftController::class, 'store'])->middleware('idempotent')->name('shifts.store');
+            Route::put('/shift-kerja/{shift}', [WorkShiftController::class, 'update'])->middleware('idempotent')->name('shifts.update');
+            Route::delete('/shift-kerja/{shift}', [WorkShiftController::class, 'destroy'])->middleware('idempotent')->name('shifts.destroy');
         });
     });
 
@@ -178,8 +184,5 @@ Route::middleware(['auth', 'role'])->group(function () {
     Route::middleware('role:owner')->prefix('pengaturan')->name('settings.')->group(function () {
         Route::get('/resto', [RestaurantSettingController::class, 'edit'])->name('resto.edit');
         Route::put('/resto', [RestaurantSettingController::class, 'update'])->middleware('idempotent')->name('resto.update');
-        Route::post('/shifts', [RestaurantSettingController::class, 'storeShift'])->middleware('idempotent')->name('shifts.store');
-        Route::put('/shifts/{shift}', [RestaurantSettingController::class, 'updateShift'])->middleware('idempotent')->name('shifts.update');
-        Route::delete('/shifts/{shift}', [RestaurantSettingController::class, 'destroyShift'])->middleware('idempotent')->name('shifts.destroy');
     });
 });

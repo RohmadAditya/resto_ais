@@ -15,9 +15,8 @@ class RestaurantSettingController extends Controller
     public function edit(): View
     {
         $setting = RestaurantSetting::current();
-        $shifts = WorkShift::orderBy('start_time')->get();
 
-        return view('settings.resto', compact('setting', 'shifts'));
+        return view('settings.resto', compact('setting'));
     }
 
     public function update(Request $request): RedirectResponse

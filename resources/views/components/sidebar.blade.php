@@ -7,7 +7,7 @@
     $isReservasiOpen = request()->routeIs('reservasi.*');
     $isSdmOpen = request()->routeIs('absensi.*', 'payroll.*');
     $isLaporanOpen = request()->routeIs('reports.*');
-    $isMasterOpen = request()->routeIs('master.categories.*', 'master.reservation-categories.*', 'master.menus.*', 'master.suppliers.*', 'master.payment-methods.*');
+    $isMasterOpen = request()->routeIs('master.categories.*', 'master.reservation-categories.*', 'master.menus.*', 'master.suppliers.*', 'master.payment-methods.*', 'master.shifts.*');
     $isSettingOpen = request()->routeIs('settings.*', 'master.employees.*');
 @endphp
 
@@ -158,6 +158,7 @@
                     <a href="{{ route('master.suppliers.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.suppliers.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Data Supplier</a>
                     @if ($role === 'owner')
                         <a href="{{ route('master.payment-methods.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.payment-methods.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Metode Pembayaran</a>
+                        <a href="{{ route('master.shifts.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.shifts.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Shift Kerja</a>
                     @endif
                 </div>
             </div>
