@@ -76,6 +76,15 @@ class DashboardController extends Controller
             ->get()
             ->sum(fn (Reservation $r) => $r->remainingBalance());
 
+        $todayPresentCount = \App\Models\Attendance::whereDate('attendance_date', today())
+            ->whereIn('status', ['on_time', 'late'])
+            ->distinct('employee_id')
+            ->count('employee_id');
+
+        $todayAttendanceRate = $activeStaffCount > 0
+            ? min(100, round(($todayPresentCount / $activeStaffCount) * 100))
+            : 0;
+
         return view('dashboard.index', [
             'setting' => $setting,
             'lowStockItems' => $lowStockItems,
@@ -92,6 +101,8 @@ class DashboardController extends Controller
             'upcomingReservationsCount' => $upcomingReservations->count(),
             'upcomingEventDates' => $upcomingEventDates,
             'totalReservationReceivable' => $totalReservationReceivable,
+            'todayAttendanceRate' => $todayAttendanceRate,
+            'todayPresentCount' => $todayPresentCount,
         ]);
     }
 }

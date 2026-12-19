@@ -66,19 +66,17 @@
             </div>
         </div>
 
-        {{-- Card 4: Pegawai & Supplier --}}
+        {{-- Card 4: Kehadiran Staf --}}
         <div class="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-2xs">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Pegawai Aktif</span>
-                @if (auth()->user()->role === 'owner')
-                    <a href="{{ route('master.employees.index') }}" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition-colors" title="Kelola Pegawai">
-                        &#8599;
-                    </a>
-                @endif
+                <span class="text-xs font-medium text-slate-500">Kehadiran Staf Hari Ini</span>
+                <a href="{{ route('absensi.recap') }}" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition-colors" title="Rekap Kehadiran">
+                    &#8599;
+                </a>
             </div>
-            <div class="text-2xl font-bold text-slate-900 mt-3 tabular-nums">{{ $activeStaffCount }} Staf</div>
+            <div class="text-2xl font-bold text-slate-900 mt-3 tabular-nums">{{ $todayAttendanceRate }}%</div>
             <div class="mt-3 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">
-                <span>{{ $activeSuppliersCount }} Supplier Terdaftar</span>
+                <span>{{ $todayPresentCount }} / {{ $activeStaffCount }} Staf Hadir</span>
             </div>
         </div>
     </div>

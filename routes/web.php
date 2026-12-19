@@ -110,10 +110,12 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::get('/payroll/{record}/slip', [\App\Http\Controllers\PayrollController::class, 'payslip'])->name('payroll.payslip');
     });
 
-    // 6. Laporan & Keuangan (Placeholder Fase 5)
-    Route::get('/pusat-laporan', fn () => app(ModulePlaceholderController::class)->show('Pusat Laporan', 'Fase 5', 'Hub laporan berbasis grid card (7 kartu untuk Owner, 4 kartu operasional untuk Supervisor) dengan fitur Ekspor Laporan.'))
-        ->middleware('role:owner,supervisor')
-        ->name('reports.index');
+    // 6. Laporan & Keuangan (Fase 5 — Pusat Laporan Grid Card)
+    Route::middleware('role:owner,supervisor')->prefix('pusat-laporan')->name('reports.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ReportController::class, 'index'])->name('index');
+        Route::get('/{slug}', [\App\Http\Controllers\ReportController::class, 'show'])->name('show');
+        Route::get('/{slug}/ekspor', [\App\Http\Controllers\ReportController::class, 'export'])->name('export');
+    });
 
     // 7. Master Data (Fase 1 - 3 Halaman CRUD Terpisah)
     Route::prefix('master')->name('master.')->group(function () {
