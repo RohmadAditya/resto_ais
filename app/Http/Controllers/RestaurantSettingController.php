@@ -27,35 +27,32 @@ class RestaurantSettingController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
             'address' => ['nullable', 'string'],
             'receipt_footer' => ['nullable', 'string', 'max:255'],
+            'wifi_username' => ['nullable', 'string', 'max:100'],
+            'wifi_password' => ['nullable', 'string', 'max:100'],
             'receipt_paper_width' => ['required', 'in:58mm,80mm'],
             'pb1_rate' => ['required', 'numeric', 'min:0', 'max:100'],
             'pb1_enabled' => ['nullable', 'boolean'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'geofence_radius_meters' => ['required', 'integer', 'min:10', 'max:5000'],
-            'reservation_categories_text' => ['nullable', 'string'],
         ]);
 
         $setting = RestaurantSetting::current();
         $old = $setting->toArray();
-
-        $categories = array_values(array_filter(array_map(
-            'trim',
-            explode(',', $validated['reservation_categories_text'] ?? '')
-        )));
 
         $setting->update([
             'restaurant_name' => $validated['restaurant_name'],
             'phone' => $validated['phone'] ?? null,
             'address' => $validated['address'] ?? null,
             'receipt_footer' => $validated['receipt_footer'] ?? null,
+            'wifi_username' => $validated['wifi_username'] ?? null,
+            'wifi_password' => $validated['wifi_password'] ?? null,
             'receipt_paper_width' => $validated['receipt_paper_width'],
             'pb1_rate' => $validated['pb1_rate'],
             'pb1_enabled' => $request->boolean('pb1_enabled'),
             'latitude' => $validated['latitude'] ?? null,
             'longitude' => $validated['longitude'] ?? null,
             'geofence_radius_meters' => $validated['geofence_radius_meters'],
-            'reservation_categories' => $categories ?: ['Wedding', 'Arisan', 'Corporate Meeting', 'Syukuran', 'Ulang Tahun'],
         ]);
 
         AuditLog::record('update_restaurant_settings', $setting, $old, $setting->fresh()->toArray());

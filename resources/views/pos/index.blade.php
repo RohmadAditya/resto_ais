@@ -152,10 +152,12 @@
                 <span>Subtotal</span>
                 <span class="font-semibold tabular-nums" x-text="formatRupiah(subtotal)"></span>
             </div>
-            <div class="flex justify-between text-slate-500">
-                <span>PB1 (<span x-text="pb1Rate"></span>%)</span>
-                <span class="font-semibold tabular-nums" x-text="formatRupiah(pb1Amount)"></span>
-            </div>
+            @if ($pb1Enabled)
+                <div class="flex justify-between text-slate-500">
+                    <span>PB1 (<span x-text="pb1Rate"></span>%)</span>
+                    <span class="font-semibold tabular-nums" x-text="formatRupiah(pb1Amount)"></span>
+                </div>
+            @endif
             <div class="flex justify-between text-base font-bold text-[#5D3A1A] pt-1.5 border-t border-slate-100">
                 <span>Grand Total</span>
                 <span class="tabular-nums" x-text="formatRupiah(grandTotal)"></span>

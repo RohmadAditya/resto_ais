@@ -4,7 +4,7 @@
 @section('breadcrumb', 'Pengaturan / Pengaturan Resto')
 
 @section('content')
-<div class="max-w-4xl space-y-6">
+<div class="w-full space-y-6">
     <div>
         <h1 class="text-2xl font-bold text-slate-900">Pengaturan Resto</h1>
         <p class="text-sm text-slate-500 mt-0.5">Identitas struk thermal, tarif pajak PB1, parameter geofencing, dan jadwal multi-shift kerja.</p>
@@ -42,11 +42,19 @@
                             <option value="58mm" @selected(old('receipt_paper_width', $setting->receipt_paper_width) === '58mm')>58mm (Mini Thermal)</option>
                         </select>
                     </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Username Wi-Fi</label>
+                        <input type="text" name="wifi_username" value="{{ old('wifi_username', $setting->wifi_username) }}" placeholder="Misal: BuAis-Guest" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Password Wi-Fi</label>
+                        <input type="text" name="wifi_password" value="{{ old('wifi_password', $setting->wifi_password) }}" placeholder="Misal: kopibuais123" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    </div>
                 </div>
             </div>
 
             <div class="pt-5 border-t border-slate-100">
-                <h2 class="text-sm font-bold text-slate-900 mb-3">2. Konfigurasi Fiskal (PB1) &amp; Kategori Reservasi</h2>
+                <h2 class="text-sm font-bold text-slate-900 mb-3">2. Konfigurasi Fiskal (PB1)</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif PB1 (%)</label>
@@ -57,10 +65,6 @@
                             <input type="checkbox" name="pb1_enabled" value="1" @checked(old('pb1_enabled', $setting->pb1_enabled)) class="rounded border-slate-300 text-[#5D3A1A]">
                             <span>Aktifkan Pajak Restoran PB1 Otomatis</span>
                         </label>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Acara Reservasi (pisahkan dengan koma)</label>
-                        <input type="text" name="reservation_categories_text" value="{{ old('reservation_categories_text', implode(', ', $setting->reservation_categories ?? [])) }}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#5D3A1A] focus:outline-none">
                     </div>
                 </div>
             </div>

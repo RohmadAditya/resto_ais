@@ -7,7 +7,7 @@
     $isReservasiOpen = request()->routeIs('reservasi.*');
     $isSdmOpen = request()->routeIs('absensi.*', 'payroll.*');
     $isLaporanOpen = request()->routeIs('reports.*');
-    $isMasterOpen = request()->routeIs('master.categories.*', 'master.menus.*', 'master.suppliers.*', 'master.payment-methods.*');
+    $isMasterOpen = request()->routeIs('master.categories.*', 'master.reservation-categories.*', 'master.menus.*', 'master.suppliers.*', 'master.payment-methods.*');
     $isSettingOpen = request()->routeIs('settings.*', 'master.employees.*');
 @endphp
 
@@ -153,6 +153,7 @@
                     @if (in_array($role, ['owner', 'supervisor']))
                         <a href="{{ route('master.categories.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.categories.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Kategori Menu</a>
                         <a href="{{ route('master.menus.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.menus.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Menu &amp; Paket</a>
+                        <a href="{{ route('master.reservation-categories.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.reservation-categories.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Kategori Reservasi</a>
                     @endif
                     <a href="{{ route('master.suppliers.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('master.suppliers.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Data Supplier</a>
                     @if ($role === 'owner')

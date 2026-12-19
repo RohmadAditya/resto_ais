@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Reservation;
-use App\Models\RestaurantSetting;
+use App\Models\ReservationCategory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,7 +76,7 @@ class ReservationController extends Controller
                 ->toJson();
         }
 
-        $categories = RestaurantSetting::current()->reservation_categories ?? ['Wedding', 'Arisan', 'Corporate Meeting', 'Syukuran', 'Ulang Tahun'];
+        $categories = ReservationCategory::activeNames();
 
         $initialEdit = null;
         if ($request->filled('edit')) {

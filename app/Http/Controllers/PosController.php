@@ -30,6 +30,7 @@ class PosController extends Controller
             'menuItems' => $menuItems,
             'paymentMethods' => $paymentMethods,
             'setting' => $setting,
+            'pb1Enabled' => (bool) $setting->pb1_enabled,
             'pb1Rate' => $setting->pb1_enabled ? (float) $setting->pb1_rate : 0.0,
         ]);
     }

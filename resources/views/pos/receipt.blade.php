@@ -80,7 +80,9 @@
 
         <div class="line"></div>
         <div class="row"><span>Subtotal</span><span>{{ number_format($transaction->subtotal, 0, ',', '.') }}</span></div>
-        <div class="row"><span>PB1 ({{ number_format($transaction->pb1_rate_snapshot, 0) }}%)</span><span>{{ number_format($transaction->pb1_amount, 0, ',', '.') }}</span></div>
+        @if ((float) $transaction->pb1_rate_snapshot > 0 || (float) $transaction->pb1_amount > 0)
+            <div class="row"><span>PB1 ({{ number_format($transaction->pb1_rate_snapshot, 0) }}%)</span><span>{{ number_format($transaction->pb1_amount, 0, ',', '.') }}</span></div>
+        @endif
         <div class="row bold"><span>TOTAL</span><span>Rp {{ number_format($transaction->grand_total, 0, ',', '.') }}</span></div>
         <div class="line"></div>
         <div class="row"><span>Metode</span><span>{{ $transaction->payment_method_name_snapshot }}</span></div>
@@ -90,6 +92,16 @@
         @endif
         @if ($transaction->payment_reference)
             <div class="row"><span>Ref</span><span>{{ $transaction->payment_reference }}</span></div>
+        @endif
+        @if ($setting->wifi_username || $setting->wifi_password)
+            <div class="line"></div>
+            <div class="center bold">Info Wi-Fi</div>
+            @if ($setting->wifi_username)
+                <div class="row"><span>Username</span><span>{{ $setting->wifi_username }}</span></div>
+            @endif
+            @if ($setting->wifi_password)
+                <div class="row"><span>Password</span><span>{{ $setting->wifi_password }}</span></div>
+            @endif
         @endif
         <div class="line"></div>
         <div class="center">{{ $setting->receipt_footer ?: 'Terima kasih atas kunjungan Anda!' }}</div>

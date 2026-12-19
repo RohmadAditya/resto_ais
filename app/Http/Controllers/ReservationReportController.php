@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Reservation;
-use App\Models\RestaurantSetting;
+use App\Models\ReservationCategory;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -48,7 +48,7 @@ class ReservationReportController extends Controller
             return $r->remainingBalance() > 0 && $r->payment_due_date && $r->payment_due_date->lte(today()->addDays(7));
         });
 
-        $categories = RestaurantSetting::current()->reservation_categories ?? ['Wedding', 'Arisan', 'Corporate Meeting', 'Syukuran', 'Ulang Tahun'];
+        $categories = ReservationCategory::activeNames();
 
         return view('reservations.report', compact(
             'startDate',

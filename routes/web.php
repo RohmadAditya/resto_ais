@@ -128,6 +128,14 @@ Route::middleware(['auth', 'role'])->group(function () {
             Route::put('/kategori-menu/{category}', [MenuCategoryController::class, 'update'])->middleware('idempotent')->name('categories.update');
             Route::delete('/kategori-menu/{category}', [MenuCategoryController::class, 'destroy'])->middleware('idempotent')->name('categories.destroy');
 
+            // Kategori Acara Reservasi (Owner, Supervisor)
+            Route::get('/kategori-reservasi', [\App\Http\Controllers\ReservationCategoryController::class, 'index'])->name('reservation-categories.index');
+            Route::get('/kategori-reservasi/tambah', [\App\Http\Controllers\ReservationCategoryController::class, 'create'])->name('reservation-categories.create');
+            Route::post('/kategori-reservasi', [\App\Http\Controllers\ReservationCategoryController::class, 'store'])->middleware('idempotent')->name('reservation-categories.store');
+            Route::get('/kategori-reservasi/{reservationCategory}/edit', [\App\Http\Controllers\ReservationCategoryController::class, 'edit'])->name('reservation-categories.edit');
+            Route::put('/kategori-reservasi/{reservationCategory}', [\App\Http\Controllers\ReservationCategoryController::class, 'update'])->middleware('idempotent')->name('reservation-categories.update');
+            Route::delete('/kategori-reservasi/{reservationCategory}', [\App\Http\Controllers\ReservationCategoryController::class, 'destroy'])->middleware('idempotent')->name('reservation-categories.destroy');
+
             // Menu & Paket (Owner, Supervisor)
             Route::get('/menu-paket', [MenuItemController::class, 'index'])->name('menus.index');
             Route::get('/menu-paket/tambah', [MenuItemController::class, 'create'])->name('menus.create');

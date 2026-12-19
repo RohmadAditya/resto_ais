@@ -12,6 +12,8 @@ class RestaurantSetting extends Model
         'address',
         'phone',
         'receipt_footer',
+        'wifi_username',
+        'wifi_password',
         'receipt_paper_width',
         'pb1_rate',
         'pb1_enabled',
