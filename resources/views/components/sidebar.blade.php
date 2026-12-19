@@ -18,9 +18,7 @@
     {{-- Brand Header --}}
     <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100 shrink-0">
         <a href="{{ $user->defaultRoute() }}" class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-[#1E1B4B] text-white flex items-center justify-center font-bold text-sm shadow-xs">
-                BA
-            </div>
+            <img src="{{ asset('images/logo-bu-ais.jpg') }}" alt="Logo Bu Ais" class="w-10 h-10 rounded-lg object-contain bg-white border border-slate-100 shrink-0">
             <div>
                 <span class="font-bold text-slate-900 tracking-tight text-base leading-none block">BU AIS</span>
                 <span class="text-[10px] font-medium text-slate-400 tracking-wider uppercase">Prasmanan &amp; Café</span>

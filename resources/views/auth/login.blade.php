@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk — Bu Ais Resto &amp; Café</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-bu-ais.jpg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,10 +13,8 @@
 <body class="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
     <div class="w-full max-w-md">
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-8">
-            <div class="flex items-center gap-3 mb-6">
-                <div class="w-11 h-11 rounded-2xl bg-[#1E1B4B] text-white flex items-center justify-center font-bold text-lg">
-                    BA
-                </div>
+            <div class="flex items-center gap-3.5 mb-6">
+                <img src="{{ asset('images/logo-bu-ais.jpg') }}" alt="Logo Bu Ais" class="w-14 h-14 rounded-2xl object-contain bg-white border border-slate-100 shrink-0">
                 <div>
                     <h1 class="text-xl font-bold text-slate-900 leading-tight">Bu Ais Resto &amp; Café</h1>
                     <p class="text-xs text-slate-500">Sistem Manajemen Prasmanan &amp; Mini Café</p>

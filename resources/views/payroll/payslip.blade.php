@@ -20,9 +20,12 @@
 
     <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-8 shadow-sm space-y-6">
         <div class="flex items-start justify-between border-b border-slate-200 pb-5">
-            <div>
-                <h1 class="text-xl font-bold text-[#1E1B4B]">{{ $setting->restaurant_name }}</h1>
-                <p class="text-xs text-slate-500 mt-0.5">{{ $setting->address ?? 'Outlet Pusat' }}</p>
+            <div class="flex items-center gap-3">
+                <img src="{{ asset('images/logo-bu-ais.jpg') }}" alt="Logo Bu Ais" class="w-12 h-12 rounded-xl object-contain bg-white border border-slate-100 shrink-0">
+                <div>
+                    <h1 class="text-xl font-bold text-[#1E1B4B]">{{ $setting->restaurant_name }}</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $setting->address ?? 'Outlet Pusat' }}</p>
+                </div>
             </div>
             <div class="text-right">
                 <div class="text-sm font-bold uppercase tracking-wider text-slate-800">Slip Gaji Karyawan</div>

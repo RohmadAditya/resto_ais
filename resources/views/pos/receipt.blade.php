@@ -42,6 +42,9 @@
     </div>
 
     <div class="receipt-wrapper">
+        <div class="center" style="margin-bottom: 6px;">
+            <img src="{{ asset('images/logo-bu-ais.jpg') }}" alt="Logo Bu Ais" style="height: 48px; width: auto; object-fit: contain; filter: grayscale(100%) contrast(140%);">
+        </div>
         <div class="center bold">{{ $setting->restaurant_name }}</div>
         @if ($setting->address)
             <div class="center">{{ $setting->address }}</div>
