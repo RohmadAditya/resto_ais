@@ -27,17 +27,53 @@ class PaymentMethodController extends Controller
                 ->editColumn('is_active', fn (PaymentMethod $m) => $m->is_active
                     ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Aktif</span>'
                     : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
-                ->addColumn('action', fn (PaymentMethod $m) => '<a href="'.e(route('master.payment-methods.edit', $m)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>')
+                ->addColumn('action', function (PaymentMethod $m) {
+                    $payload = [
+                        'title' => 'Edit Metode: '.$m->name,
+                        'action' => route('master.payment-methods.update', $m),
+                        'deleteAction' => route('master.payment-methods.destroy', $m),
+                        'data' => [
+                            'name' => $m->name,
+                            'type' => $m->type,
+                            'account_info' => $m->account_info ?? '',
+                            'requires_reference' => (bool) $m->requires_reference,
+                            'sort_order' => (int) $m->sort_order,
+                            'is_active' => (bool) $m->is_active,
+                        ],
+                    ];
+
+                    return '<button type="button" data-open-edit="'.e(json_encode($payload)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors cursor-pointer">Edit</button>';
+                })
                 ->rawColumns(['sort_order', 'name', 'type', 'account_info', 'is_active', 'action'])
                 ->toJson();
         }
 
-        return view('master.payment_methods.index');
+        $initialEdit = null;
+        if ($request->filled('edit')) {
+            $item = PaymentMethod::find($request->integer('edit'));
+            if ($item) {
+                $initialEdit = [
+                    'title' => 'Edit Metode: '.$item->name,
+                    'action' => route('master.payment-methods.update', $item),
+                    'deleteAction' => route('master.payment-methods.destroy', $item),
+                    'data' => [
+                        'name' => $item->name,
+                        'type' => $item->type,
+                        'account_info' => $item->account_info ?? '',
+                        'requires_reference' => (bool) $item->requires_reference,
+                        'sort_order' => (int) $item->sort_order,
+                        'is_active' => (bool) $item->is_active,
+                    ],
+                ];
+            }
+        }
+
+        return view('master.payment_methods.index', compact('initialEdit'));
     }
 
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        return view('master.payment_methods.create');
+        return redirect()->route('master.payment-methods.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -67,9 +103,9 @@ class PaymentMethodController extends Controller
         return redirect()->route('master.payment-methods.index')->with('success', 'Metode pembayaran berhasil ditambahkan.');
     }
 
-    public function edit(PaymentMethod $paymentMethod): View
+    public function edit(PaymentMethod $paymentMethod): RedirectResponse
     {
-        return view('master.payment_methods.edit', compact('paymentMethod'));
+        return redirect()->route('master.payment-methods.index', ['edit' => $paymentMethod->id]);
     }
 
     public function update(Request $request, PaymentMethod $paymentMethod): RedirectResponse

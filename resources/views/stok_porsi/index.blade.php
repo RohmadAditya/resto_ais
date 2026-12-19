@@ -10,7 +10,7 @@
             <h1 class="text-2xl font-bold text-slate-900">Stok Porsi Menu</h1>
             <p class="text-sm text-slate-500 mt-0.5">Manajemen porsi hidangan prasmanan matang (khusus Porsi Tunggal; Paket Menu tidak memotong stok).</p>
         </div>
-        <a href="{{ route('waste.create') }}" class="inline-flex items-center justify-center rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 px-5 py-2.5 text-xs font-semibold transition-colors">
+        <a href="{{ route('waste.index', ['create' => 1]) }}" class="inline-flex items-center justify-center rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 px-5 py-2.5 text-xs font-semibold transition-colors">
             Catat Makanan Basi / Waste
         </a>
     </div>

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'select2/dist/css/select2.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -261,4 +262,135 @@
 .dt-container .dt-layout-table {
     position: relative;
 }
+
+/* Select2 styling matched to Bu Ais Resto & Café Tailwind v4 theme */
+.select2-container {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    max-width: 100%;
+}
+
+.select2-container--default .select2-selection--single {
+    display: flex;
+    align-items: center;
+    height: 2.35rem;
+    border-radius: 0.75rem;
+    border: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    padding: 0 2rem 0 0.75rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.select2-container.s2-sm .select2-selection--single {
+    height: 2.65rem;
+    font-size: 0.875rem;
+}
+
+.select2-container.s2-filter .select2-selection--single {
+    height: 2.25rem;
+    background-color: rgba(248, 250, 252, 0.75);
+    min-width: 11.5rem;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #0f172a;
+    line-height: 1.4;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: #94a3b8;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 100%;
+    right: 0.5rem;
+    top: 0;
+    display: flex;
+    align-items: center;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow b {
+    border-color: #64748b transparent transparent transparent;
+}
+
+.select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+    border-color: transparent transparent #5d3a1a transparent;
+}
+
+.select2-container--default.select2-container--focus .select2-selection--single,
+.select2-container--default.select2-container--open .select2-selection--single {
+    border-color: #5d3a1a;
+    background-color: #ffffff;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(93, 58, 26, 0.12);
+}
+
+.select2-container--default .select2-selection--single .select2-selection__clear {
+    color: #94a3b8;
+    font-size: 1rem;
+    margin-right: 0.35rem;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__clear:hover {
+    color: #e11d48;
+}
+
+.select2-container--open {
+    z-index: 60;
+}
+
+.select2-dropdown {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+    margin-top: 0.25rem;
+}
+
+.select2-container--default .select2-search--dropdown {
+    padding: 0.5rem;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.6rem;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.75rem;
+    color: #0f172a;
+    outline: none;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field:focus {
+    border-color: #5d3a1a;
+}
+
+.select2-results__option {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    color: #334155;
+}
+
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable,
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: #fef3c7;
+    color: #5d3a1a;
+    font-weight: 600;
+}
+
+.select2-container--default .select2-results__option--selected,
+.select2-container--default .select2-results__option[aria-selected='true'] {
+    background-color: #5d3a1a;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.select2-container--default.select2-container--disabled .select2-selection--single {
+    background-color: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
 

@@ -111,7 +111,7 @@
         <div class="lg:col-span-5 rounded-2xl bg-white border border-slate-200/80 p-5 shadow-2xs">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-sm font-semibold text-slate-900">Akses Cepat Operasional</h2>
-                <a href="{{ route('master.menus.create') }}" class="rounded-full border border-slate-200 hover:bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 transition-colors">+ Menu</a>
+                <a href="{{ route('master.menus.index', ['create' => 1]) }}" class="rounded-full border border-slate-200 hover:bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 transition-colors">+ Menu</a>
             </div>
 
             <div class="space-y-2.5">
@@ -184,7 +184,7 @@
                                     @endif
                                 </td>
                                 <td class="py-3 text-right">
-                                    <a href="{{ route('master.menus.edit', $item) }}" class="text-slate-500 hover:text-[#5D3A1A] font-medium">Edit</a>
+                                    <a href="{{ route('master.menus.index', ['edit' => $item->id]) }}" class="text-slate-500 hover:text-[#5D3A1A] font-medium">Edit</a>
                                 </td>
                             </tr>
                         @empty

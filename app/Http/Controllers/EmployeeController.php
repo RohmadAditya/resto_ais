@@ -32,7 +32,27 @@ class EmployeeController extends Controller
                 ->editColumn('is_active', fn (User $emp) => $emp->is_active
                     ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Aktif</span>'
                     : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
-                ->addColumn('action', fn (User $emp) => '<a href="'.e(route('master.employees.edit', $emp)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>')
+                ->addColumn('action', function (User $emp) {
+                    $payload = [
+                        'title' => 'Edit Pegawai: '.$emp->name,
+                        'action' => route('master.employees.update', $emp),
+                        'deleteAction' => route('master.employees.destroy', $emp),
+                        'resetPasswordAction' => route('master.employees.reset-password', $emp),
+                        'data' => [
+                            'name' => $emp->name,
+                            'username' => $emp->username,
+                            'phone' => $emp->phone ?? '',
+                            'email' => $emp->email ?? '',
+                            'role' => $emp->role,
+                            'default_shift_id' => $emp->default_shift_id ? (string) $emp->default_shift_id : '',
+                            'base_salary' => (int) $emp->base_salary,
+                            'joined_at' => $emp->joined_at?->format('Y-m-d') ?? '',
+                            'is_active' => (bool) $emp->is_active,
+                        ],
+                    ];
+
+                    return '<button type="button" data-open-edit="'.e(json_encode($payload)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors cursor-pointer">Edit</button>';
+                })
                 ->filterColumn('shift_name', function ($query, $keyword) {
                     $query->whereHas('defaultShift', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
                 })
@@ -40,14 +60,38 @@ class EmployeeController extends Controller
                 ->toJson();
         }
 
-        return view('master.employees.index');
-    }
-
-    public function create(): View
-    {
         $shifts = WorkShift::where('is_active', true)->orderBy('start_time')->get();
 
-        return view('master.employees.create', compact('shifts'));
+        $initialEdit = null;
+        if ($request->filled('edit')) {
+            $emp = User::find($request->integer('edit'));
+            if ($emp) {
+                $initialEdit = [
+                    'title' => 'Edit Pegawai: '.$emp->name,
+                    'action' => route('master.employees.update', $emp),
+                    'deleteAction' => route('master.employees.destroy', $emp),
+                    'resetPasswordAction' => route('master.employees.reset-password', $emp),
+                    'data' => [
+                        'name' => $emp->name,
+                        'username' => $emp->username,
+                        'phone' => $emp->phone ?? '',
+                        'email' => $emp->email ?? '',
+                        'role' => $emp->role,
+                        'default_shift_id' => $emp->default_shift_id ? (string) $emp->default_shift_id : '',
+                        'base_salary' => (int) $emp->base_salary,
+                        'joined_at' => $emp->joined_at?->format('Y-m-d') ?? '',
+                        'is_active' => (bool) $emp->is_active,
+                    ],
+                ];
+            }
+        }
+
+        return view('master.employees.index', compact('shifts', 'initialEdit'));
+    }
+
+    public function create(): RedirectResponse
+    {
+        return redirect()->route('master.employees.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -85,11 +129,9 @@ class EmployeeController extends Controller
         return redirect()->route('master.employees.index')->with('success', 'Data pegawai berhasil ditambahkan.');
     }
 
-    public function edit(User $employee): View
+    public function edit(User $employee): RedirectResponse
     {
-        $shifts = WorkShift::orderBy('start_time')->get();
-
-        return view('master.employees.edit', compact('employee', 'shifts'));
+        return redirect()->route('master.employees.index', ['edit' => $employee->id]);
     }
 
     public function update(Request $request, User $employee): RedirectResponse

@@ -29,17 +29,53 @@ class SupplierController extends Controller
                 ->editColumn('is_active', fn (Supplier $s) => $s->is_active
                     ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Aktif</span>'
                     : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
-                ->addColumn('action', fn (Supplier $s) => '<a href="'.e(route('master.suppliers.edit', $s)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>')
+                ->addColumn('action', function (Supplier $s) {
+                    $payload = [
+                        'title' => 'Edit Supplier: '.$s->name,
+                        'action' => route('master.suppliers.update', $s),
+                        'deleteAction' => route('master.suppliers.destroy', $s),
+                        'data' => [
+                            'name' => $s->name,
+                            'pic_name' => $s->pic_name ?? '',
+                            'phone' => $s->phone ?? '',
+                            'commodity_category' => $s->commodity_category ?? '',
+                            'address' => $s->address ?? '',
+                            'is_active' => (bool) $s->is_active,
+                        ],
+                    ];
+
+                    return '<button type="button" data-open-edit="'.e(json_encode($payload)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors cursor-pointer">Edit</button>';
+                })
                 ->rawColumns(['name', 'pic_name', 'phone', 'commodity_category', 'is_active', 'action'])
                 ->toJson();
         }
 
-        return view('master.suppliers.index');
+        $initialEdit = null;
+        if ($request->filled('edit')) {
+            $item = Supplier::find($request->integer('edit'));
+            if ($item) {
+                $initialEdit = [
+                    'title' => 'Edit Supplier: '.$item->name,
+                    'action' => route('master.suppliers.update', $item),
+                    'deleteAction' => route('master.suppliers.destroy', $item),
+                    'data' => [
+                        'name' => $item->name,
+                        'pic_name' => $item->pic_name ?? '',
+                        'phone' => $item->phone ?? '',
+                        'commodity_category' => $item->commodity_category ?? '',
+                        'address' => $item->address ?? '',
+                        'is_active' => (bool) $item->is_active,
+                    ],
+                ];
+            }
+        }
+
+        return view('master.suppliers.index', compact('initialEdit'));
     }
 
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        return view('master.suppliers.create');
+        return redirect()->route('master.suppliers.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -67,9 +103,9 @@ class SupplierController extends Controller
         return redirect()->route('master.suppliers.index')->with('success', 'Data supplier berhasil ditambahkan.');
     }
 
-    public function edit(Supplier $supplier): View
+    public function edit(Supplier $supplier): RedirectResponse
     {
-        return view('master.suppliers.edit', compact('supplier'));
+        return redirect()->route('master.suppliers.index', ['edit' => $supplier->id]);
     }
 
     public function update(Request $request, Supplier $supplier): RedirectResponse

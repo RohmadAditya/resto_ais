@@ -44,7 +44,28 @@ class ReservationController extends Controller
                     return '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold '.$cls.'">'.e($r->statusLabel()).'</span>';
                 })
                 ->addColumn('receivable_status', fn (Reservation $r) => '<span class="text-[11px] font-semibold text-slate-600">'.e($r->receivableStatus()).'</span>')
-                ->addColumn('action', fn (Reservation $r) => '<a href="'.e(route('reservasi.edit', $r)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold">Edit</a>')
+                ->addColumn('action', function (Reservation $r) {
+                    $payload = [
+                        'title' => 'Edit Reservasi: '.$r->reservation_code,
+                        'action' => route('reservasi.update', $r),
+                        'deleteAction' => route('reservasi.destroy', $r),
+                        'data' => [
+                            'customer_name' => $r->customer_name,
+                            'customer_phone' => $r->customer_phone,
+                            'event_category' => $r->event_category,
+                            'event_date' => $r->event_date->format('Y-m-d'),
+                            'event_time' => substr($r->event_time, 0, 5),
+                            'status' => $r->status,
+                            'catering_package' => $r->catering_package,
+                            'pax_count' => (int) $r->pax_count,
+                            'price_per_pax' => (int) $r->price_per_pax,
+                            'payment_due_date' => $r->payment_due_date?->format('Y-m-d') ?? '',
+                            'special_requests' => $r->special_requests ?? '',
+                        ],
+                    ];
+
+                    return '<button type="button" data-open-edit="'.e(json_encode($payload)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors cursor-pointer">Edit</button>';
+                })
                 ->filterColumn('customer_name', function ($query, $keyword) {
                     $query->where(function ($q) use ($keyword) {
                         $q->where('customer_name', 'like', "%{$keyword}%")
@@ -57,14 +78,37 @@ class ReservationController extends Controller
 
         $categories = RestaurantSetting::current()->reservation_categories ?? ['Wedding', 'Arisan', 'Corporate Meeting', 'Syukuran', 'Ulang Tahun'];
 
-        return view('reservations.index', compact('categories'));
+        $initialEdit = null;
+        if ($request->filled('edit')) {
+            $r = Reservation::find($request->integer('edit'));
+            if ($r) {
+                $initialEdit = [
+                    'title' => 'Edit Reservasi: '.$r->reservation_code,
+                    'action' => route('reservasi.update', $r),
+                    'deleteAction' => route('reservasi.destroy', $r),
+                    'data' => [
+                        'customer_name' => $r->customer_name,
+                        'customer_phone' => $r->customer_phone,
+                        'event_category' => $r->event_category,
+                        'event_date' => $r->event_date->format('Y-m-d'),
+                        'event_time' => substr($r->event_time, 0, 5),
+                        'status' => $r->status,
+                        'catering_package' => $r->catering_package,
+                        'pax_count' => (int) $r->pax_count,
+                        'price_per_pax' => (int) $r->price_per_pax,
+                        'payment_due_date' => $r->payment_due_date?->format('Y-m-d') ?? '',
+                        'special_requests' => $r->special_requests ?? '',
+                    ],
+                ];
+            }
+        }
+
+        return view('reservations.index', compact('categories', 'initialEdit'));
     }
 
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        $categories = RestaurantSetting::current()->reservation_categories ?? ['Wedding', 'Arisan', 'Corporate Meeting', 'Syukuran', 'Ulang Tahun'];
-
-        return view('reservations.create', compact('categories'));
+        return redirect()->route('reservasi.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -106,11 +150,9 @@ class ReservationController extends Controller
         return redirect()->route('reservasi.index')->with('success', "Reservasi {$reservation->reservation_code} berhasil dibuat.");
     }
 
-    public function edit(Reservation $reservation): View
+    public function edit(Reservation $reservation): RedirectResponse
     {
-        $categories = RestaurantSetting::current()->reservation_categories ?? ['Wedding', 'Arisan', 'Corporate Meeting', 'Syukuran', 'Ulang Tahun'];
-
-        return view('reservations.edit', compact('reservation', 'categories'));
+        return redirect()->route('reservasi.index', ['edit' => $reservation->id]);
     }
 
     public function update(Request $request, Reservation $reservation): RedirectResponse

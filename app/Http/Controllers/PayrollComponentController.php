@@ -28,17 +28,51 @@ class PayrollComponentController extends Controller
                 ->editColumn('is_active', fn (PayrollComponent $c) => $c->is_active
                     ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Aktif</span>'
                     : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
-                ->addColumn('action', fn (PayrollComponent $c) => '<a href="'.e(route('payroll.components.edit', $c)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold">Edit</a>')
+                ->addColumn('action', function (PayrollComponent $c) {
+                    $payload = [
+                        'title' => 'Edit Komponen: '.$c->name,
+                        'action' => route('payroll.components.update', $c),
+                        'deleteAction' => route('payroll.components.destroy', $c),
+                        'data' => [
+                            'name' => $c->name,
+                            'type' => $c->type,
+                            'calculation_scheme' => $c->calculation_scheme,
+                            'default_amount' => (int) $c->default_amount,
+                            'is_active' => (bool) $c->is_active,
+                        ],
+                    ];
+
+                    return '<button type="button" data-open-edit="'.e(json_encode($payload)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors cursor-pointer">Edit</button>';
+                })
                 ->rawColumns(['name', 'type', 'calculation_scheme', 'default_amount', 'is_active', 'action'])
                 ->toJson();
         }
 
-        return view('payroll.components.index');
+        $initialEdit = null;
+        if ($request->filled('edit')) {
+            $item = PayrollComponent::find($request->integer('edit'));
+            if ($item) {
+                $initialEdit = [
+                    'title' => 'Edit Komponen: '.$item->name,
+                    'action' => route('payroll.components.update', $item),
+                    'deleteAction' => route('payroll.components.destroy', $item),
+                    'data' => [
+                        'name' => $item->name,
+                        'type' => $item->type,
+                        'calculation_scheme' => $item->calculation_scheme,
+                        'default_amount' => (int) $item->default_amount,
+                        'is_active' => (bool) $item->is_active,
+                    ],
+                ];
+            }
+        }
+
+        return view('payroll.components.index', compact('initialEdit'));
     }
 
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        return view('payroll.components.create');
+        return redirect()->route('payroll.components', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -66,9 +100,9 @@ class PayrollComponentController extends Controller
         return redirect()->route('payroll.components')->with('success', 'Komponen gaji berhasil ditambahkan.');
     }
 
-    public function edit(PayrollComponent $component): View
+    public function edit(PayrollComponent $component): RedirectResponse
     {
-        return view('payroll.components.edit', compact('component'));
+        return redirect()->route('payroll.components', ['edit' => $component->id]);
     }
 
     public function update(Request $request, PayrollComponent $component): RedirectResponse

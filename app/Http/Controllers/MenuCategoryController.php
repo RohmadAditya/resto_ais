@@ -29,17 +29,47 @@ class MenuCategoryController extends Controller
                 ->editColumn('is_active', fn (MenuCategory $c) => $c->is_active
                     ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Aktif</span>'
                     : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
-                ->addColumn('action', fn (MenuCategory $c) => '<a href="'.e(route('master.categories.edit', $c)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>')
+                ->addColumn('action', function (MenuCategory $c) {
+                    $payload = [
+                        'title' => 'Edit Kategori: '.$c->name,
+                        'action' => route('master.categories.update', $c),
+                        'deleteAction' => route('master.categories.destroy', $c),
+                        'data' => [
+                            'name' => $c->name,
+                            'sort_order' => (int) $c->sort_order,
+                            'is_active' => (bool) $c->is_active,
+                        ],
+                    ];
+
+                    return '<button type="button" data-open-edit="'.e(json_encode($payload)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors cursor-pointer">Edit</button>';
+                })
                 ->rawColumns(['sort_order', 'name', 'menu_items_count', 'is_active', 'action'])
                 ->toJson();
         }
 
-        return view('master.categories.index');
+        $initialEdit = null;
+        if ($request->filled('edit')) {
+            $item = MenuCategory::find($request->integer('edit'));
+            if ($item) {
+                $initialEdit = [
+                    'title' => 'Edit Kategori: '.$item->name,
+                    'action' => route('master.categories.update', $item),
+                    'deleteAction' => route('master.categories.destroy', $item),
+                    'data' => [
+                        'name' => $item->name,
+                        'sort_order' => (int) $item->sort_order,
+                        'is_active' => (bool) $item->is_active,
+                    ],
+                ];
+            }
+        }
+
+        return view('master.categories.index', compact('initialEdit'));
     }
 
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        return view('master.categories.create');
+        return redirect()->route('master.categories.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -63,9 +93,9 @@ class MenuCategoryController extends Controller
         return redirect()->route('master.categories.index')->with('success', 'Kategori menu berhasil ditambahkan.');
     }
 
-    public function edit(MenuCategory $category): View
+    public function edit(MenuCategory $category): RedirectResponse
     {
-        return view('master.categories.edit', compact('category'));
+        return redirect()->route('master.categories.index', ['edit' => $category->id]);
     }
 
     public function update(Request $request, MenuCategory $category): RedirectResponse

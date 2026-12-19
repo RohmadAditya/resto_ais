@@ -32,7 +32,24 @@ class PurchaseController extends Controller
                 ->editColumn('quantity', fn (Purchase $p) => '<span class="tabular-nums">'.number_format((float) $p->quantity, 2, ',', '.').' '.e($p->unit).'</span>')
                 ->editColumn('total_cost', fn (Purchase $p) => '<span class="font-bold tabular-nums text-slate-800">Rp '.number_format((float) $p->total_cost, 0, ',', '.').'</span>')
                 ->editColumn('status', fn () => '<span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">Lunas</span>')
-                ->addColumn('action', fn (Purchase $p) => '<a href="'.e(route('purchases.edit', $p)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold">Edit</a>')
+                ->addColumn('action', function (Purchase $p) {
+                    $payload = [
+                        'title' => 'Edit Pembelian: '.$p->purchase_code,
+                        'action' => route('purchases.update', $p),
+                        'deleteAction' => route('purchases.destroy', $p),
+                        'data' => [
+                            'supplier_id' => (string) $p->supplier_id,
+                            'purchase_date' => $p->purchase_date->format('Y-m-d'),
+                            'item_name' => $p->item_name,
+                            'quantity' => (float) $p->quantity,
+                            'unit' => $p->unit,
+                            'total_cost' => (int) $p->total_cost,
+                            'notes' => $p->notes ?? '',
+                        ],
+                    ];
+
+                    return '<button type="button" data-open-edit="'.e(json_encode($payload)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors cursor-pointer">Edit</button>';
+                })
                 ->filterColumn('supplier_name', function ($query, $keyword) {
                     $query->whereHas('supplier', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
                 })
@@ -41,15 +58,35 @@ class PurchaseController extends Controller
         }
 
         $suppliers = Supplier::orderBy('name')->get();
+        $activeSuppliers = Supplier::where('is_active', true)->orderBy('name')->get();
 
-        return view('purchases.index', compact('suppliers'));
+        $initialEdit = null;
+        if ($request->filled('edit')) {
+            $p = Purchase::find($request->integer('edit'));
+            if ($p) {
+                $initialEdit = [
+                    'title' => 'Edit Pembelian: '.$p->purchase_code,
+                    'action' => route('purchases.update', $p),
+                    'deleteAction' => route('purchases.destroy', $p),
+                    'data' => [
+                        'supplier_id' => (string) $p->supplier_id,
+                        'purchase_date' => $p->purchase_date->format('Y-m-d'),
+                        'item_name' => $p->item_name,
+                        'quantity' => (float) $p->quantity,
+                        'unit' => $p->unit,
+                        'total_cost' => (int) $p->total_cost,
+                        'notes' => $p->notes ?? '',
+                    ],
+                ];
+            }
+        }
+
+        return view('purchases.index', compact('suppliers', 'activeSuppliers', 'initialEdit'));
     }
 
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        $suppliers = Supplier::where('is_active', true)->orderBy('name')->get();
-
-        return view('purchases.create', compact('suppliers'));
+        return redirect()->route('purchases.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -82,11 +119,9 @@ class PurchaseController extends Controller
         return redirect()->route('purchases.index')->with('success', 'Pembelian barang datang (Lunas) berhasil dicatat.');
     }
 
-    public function edit(Purchase $purchase): View
+    public function edit(Purchase $purchase): RedirectResponse
     {
-        $suppliers = Supplier::orderBy('name')->get();
-
-        return view('purchases.edit', compact('purchase', 'suppliers'));
+        return redirect()->route('purchases.index', ['edit' => $purchase->id]);
     }
 
     public function update(Request $request, Purchase $purchase): RedirectResponse

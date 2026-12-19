@@ -46,7 +46,26 @@ class MenuItemController extends Controller
                 ->editColumn('is_active', fn (MenuItem $m) => $m->is_active
                     ? '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Aktif</span>'
                     : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
-                ->addColumn('action', fn (MenuItem $m) => '<a href="'.e(route('master.menus.edit', $m)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors">Edit</a>')
+                ->addColumn('action', function (MenuItem $m) {
+                    $payload = [
+                        'title' => 'Edit Menu: '.$m->name,
+                        'action' => route('master.menus.update', $m),
+                        'deleteAction' => route('master.menus.destroy', $m),
+                        'data' => [
+                            'code' => $m->code,
+                            'name' => $m->name,
+                            'category_id' => $m->category_id,
+                            'type' => $m->type,
+                            'selling_price' => (int) $m->selling_price,
+                            'stock_qty' => (int) $m->stock_qty,
+                            'low_stock_threshold' => (int) $m->low_stock_threshold,
+                            'package_items_text' => implode("\n", $m->package_items ?? []),
+                            'is_active' => (bool) $m->is_active,
+                        ],
+                    ];
+
+                    return '<button type="button" data-open-edit="'.e(json_encode($payload)).'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold transition-colors cursor-pointer">Edit</button>';
+                })
                 ->filterColumn('category_name', function ($query, $keyword) {
                     $query->whereHas('category', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
                 })
@@ -56,14 +75,35 @@ class MenuItemController extends Controller
 
         $categories = MenuCategory::where('is_active', true)->orderBy('sort_order')->get();
 
-        return view('master.menus.index', compact('categories'));
+        $initialEdit = null;
+        if ($request->filled('edit')) {
+            $item = MenuItem::find($request->integer('edit'));
+            if ($item) {
+                $initialEdit = [
+                    'title' => 'Edit Menu: '.$item->name,
+                    'action' => route('master.menus.update', $item),
+                    'deleteAction' => route('master.menus.destroy', $item),
+                    'data' => [
+                        'code' => $item->code,
+                        'name' => $item->name,
+                        'category_id' => $item->category_id,
+                        'type' => $item->type,
+                        'selling_price' => (int) $item->selling_price,
+                        'stock_qty' => (int) $item->stock_qty,
+                        'low_stock_threshold' => (int) $item->low_stock_threshold,
+                        'package_items_text' => implode("\n", $item->package_items ?? []),
+                        'is_active' => (bool) $item->is_active,
+                    ],
+                ];
+            }
+        }
+
+        return view('master.menus.index', compact('categories', 'initialEdit'));
     }
 
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        $categories = MenuCategory::where('is_active', true)->orderBy('sort_order')->get();
-
-        return view('master.menus.create', compact('categories'));
+        return redirect()->route('master.menus.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -105,11 +145,9 @@ class MenuItemController extends Controller
         return redirect()->route('master.menus.index')->with('success', 'Menu & Paket berhasil ditambahkan.');
     }
 
-    public function edit(MenuItem $menu): View
+    public function edit(MenuItem $menu): RedirectResponse
     {
-        $categories = MenuCategory::orderBy('sort_order')->get();
-
-        return view('master.menus.edit', compact('menu', 'categories'));
+        return redirect()->route('master.menus.index', ['edit' => $menu->id]);
     }
 
     public function update(Request $request, MenuItem $menu): RedirectResponse

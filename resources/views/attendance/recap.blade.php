@@ -59,7 +59,11 @@
         overtimeNotes = $event.detail.overtime_notes;
         correctionNotes = $event.detail.correction_notes;
         open = true;
-        $nextTick(() => window.setAutoNumericValue($refs.overtimeInput, overtime, { min: 0, max: 24 }));
+        $nextTick(() => {
+            window.setSelect2Value($refs.shiftSelect, shiftId);
+            window.setSelect2Value($refs.statusSelect, status);
+            window.setAutoNumericValue($refs.overtimeInput, overtime, { min: 0, max: 24 });
+        });
     "
     x-show="open"
     x-cloak
@@ -75,7 +79,7 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Shift</label>
-                    <select name="shift_id" x-model="shiftId" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                    <select x-ref="shiftSelect" name="shift_id" x-model="shiftId" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
                         @foreach ($shifts as $shift)
                             <option value="{{ $shift->id }}">{{ $shift->name }}</option>
                         @endforeach
@@ -83,7 +87,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-                    <select name="status" x-model="status" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                    <select x-ref="statusSelect" name="status" x-model="status" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
                         @foreach (\App\Models\Attendance::STATUSES as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>
                         @endforeach

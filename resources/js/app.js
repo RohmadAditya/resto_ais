@@ -3,6 +3,7 @@ import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
 import $ from 'jquery';
 import DataTable from 'datatables.net';
+import select2 from 'select2';
 import AutoNumeric from 'autonumeric';
 
 window.Alpine = Alpine;
@@ -10,6 +11,9 @@ window.Chart = Chart;
 window.$ = window.jQuery = $;
 window.DataTable = DataTable;
 window.AutoNumeric = AutoNumeric;
+
+// Registrasi plugin Select2 pada instance jQuery yang di-bundle Vite
+select2(window, $);
 
 // =========================================================================
 // AutoNumeric Global Setup (Format Indonesia: 1.500.000,50)
@@ -171,6 +175,80 @@ window.initAllAutoNumeric = (root = document) => {
 };
 
 // =========================================================================
+// Select2 Global Setup (Bahasa Indonesia + Bridge Alpine.js & DataTables)
+// =========================================================================
+const s2IndonesianLanguage = {
+    noResults: () => 'Data tidak ditemukan',
+    searching: () => 'Mencari...',
+    inputTooShort: (args) => `Ketik minimal ${args.minimum - args.input.length} karakter lagi`,
+    loadingMore: () => 'Memuat lebih banyak...',
+    removeAllItems: () => 'Hapus semua pilihan',
+};
+
+window.initSelect2 = (el, optionsOverride = {}) => {
+    if (!el || el.tagName !== 'SELECT') return null;
+    if (el.dataset.noSelect2 !== undefined) return null;
+    if (el.closest('.dt-length')) return null;
+
+    const $el = $(el);
+    if ($el.hasClass('select2-hidden-accessible')) return $el;
+
+    const isFilter = el.classList.contains('dt-filter') || el.closest('form[method="GET"]') !== null;
+    const isTextSm = el.classList.contains('text-sm');
+    const modalContainer = el.closest('.fixed.inset-0');
+
+    const opts = {
+        width: el.classList.contains('w-full') ? '100%' : 'style',
+        language: s2IndonesianLanguage,
+        minimumResultsForSearch: 0,
+        selectionCssClass: isTextSm ? 's2-sm' : (isFilter ? 's2-filter' : ''),
+        ...optionsOverride,
+    };
+
+    if (modalContainer) {
+        opts.dropdownParent = $(modalContainer);
+    }
+
+    if (el.dataset.placeholder) {
+        opts.placeholder = el.dataset.placeholder;
+    }
+
+    $el.select2(opts);
+
+    // Tambah class sizing pada wrapper .select2-container agar seragam dengan input Tailwind
+    const $container = $el.next('.select2-container');
+    if (isTextSm) $container.addClass('s2-sm');
+    if (isFilter) $container.addClass('s2-filter');
+    if (el.classList.contains('w-full')) $container.css('width', '100%');
+
+    // Bridge event jQuery Select2 -> native DOM change event agar Alpine x-model & filter DataTables aktif
+    let syncing = false;
+    $el.on('select2:select select2:unselect select2:clear', () => {
+        if (syncing) return;
+        syncing = true;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        syncing = false;
+    });
+
+    return $el;
+};
+
+window.setSelect2Value = (el, value) => {
+    if (!el) return;
+    el.value = value ?? '';
+    const $el = $(el);
+    if ($el.hasClass('select2-hidden-accessible')) {
+        $el.trigger('change.select2');
+    }
+};
+
+window.initAllSelect2 = (root = document) => {
+    root.querySelectorAll('select').forEach((el) => {
+        window.initSelect2(el);
+    });
+};
+
+// =========================================================================
 // DataTables Server-Side Global Setup
 // =========================================================================
 DataTable.ext.errMode = 'none';
@@ -283,6 +361,9 @@ window.bindDataTableFilters = (table, filterSelector, resetSelector = null) => {
                         el.checked = false;
                     } else {
                         el.value = '';
+                        if (el.tagName === 'SELECT') {
+                            $(el).trigger('change.select2');
+                        }
                     }
                 });
                 reload();
@@ -312,8 +393,25 @@ const ensureIdempotencyKey = (form) => {
     }
 };
 
+window.resetModalFormState = (form) => {
+    if (!(form instanceof HTMLFormElement)) return;
+    delete form.dataset.isSubmitting;
+    form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70', 'cursor-not-allowed');
+        if (btn.tagName === 'BUTTON' && btn.dataset.originalHtml) {
+            btn.innerHTML = btn.dataset.originalHtml;
+        }
+    });
+    const idemInput = form.querySelector('input[name="_idempotency_key"]');
+    if (idemInput) {
+        idemInput.value = generateUuid();
+    }
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     window.initAllAutoNumeric(document);
+    window.initAllSelect2(document);
     document.querySelectorAll('form').forEach(ensureIdempotencyKey);
 });
 

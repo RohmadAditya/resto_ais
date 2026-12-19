@@ -51,18 +51,17 @@ class WasteController extends Controller
         }
 
         $totalLossAmount = StockMovementWaste::where('type', 'waste')->sum('estimated_loss_amount');
-
-        return view('waste.index', compact('totalLossAmount'));
-    }
-
-    public function create(): View
-    {
         $menuItems = MenuItem::where('type', 'single_portion')
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
 
-        return view('waste.create', compact('menuItems'));
+        return view('waste.index', compact('totalLossAmount', 'menuItems'));
+    }
+
+    public function create(): RedirectResponse
+    {
+        return redirect()->route('waste.index', ['create' => 1]);
     }
 
     public function store(Request $request): RedirectResponse
