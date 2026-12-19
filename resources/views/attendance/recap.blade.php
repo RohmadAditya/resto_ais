@@ -59,6 +59,7 @@
         overtimeNotes = $event.detail.overtime_notes;
         correctionNotes = $event.detail.correction_notes;
         open = true;
+        $nextTick(() => window.setAutoNumericValue($refs.overtimeInput, overtime, { min: 0, max: 24 }));
     "
     x-show="open"
     x-cloak
@@ -91,7 +92,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Lembur Disetujui (Manual)</label>
-                <input type="number" step="0.5" min="0" max="24" name="approved_overtime_hours" x-model="overtime" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                <input type="text" inputmode="decimal" x-ref="overtimeInput" data-autonumeric="decimal" data-decimal-places="1" data-min="0" data-max="24" name="approved_overtime_hours" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs tabular-nums">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Lembur</label>

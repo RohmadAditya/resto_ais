@@ -44,18 +44,18 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Jual (Rp) <span class="text-rose-500">*</span></label>
-                    <input type="number" name="selling_price" value="{{ old('selling_price', (int) $menu->selling_price) }}" min="0" step="100" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    <input type="text" inputmode="numeric" data-autonumeric="currency" data-min="0" name="selling_price" value="{{ old('selling_price', (int) $menu->selling_price) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 </div>
             </div>
 
             <div x-show="type === 'single_portion'" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Stok Saat Ini (Porsi)</label>
-                    <input type="number" name="stock_qty" value="{{ old('stock_qty', $menu->stock_qty) }}" min="0" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    <input type="text" inputmode="numeric" data-autonumeric="integer" data-min="0" name="stock_qty" value="{{ old('stock_qty', $menu->stock_qty) }}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Stok Menipis</label>
-                    <input type="number" name="low_stock_threshold" value="{{ old('low_stock_threshold', $menu->low_stock_threshold) }}" min="0" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    <input type="text" inputmode="numeric" data-autonumeric="integer" data-min="0" name="low_stock_threshold" value="{{ old('low_stock_threshold', $menu->low_stock_threshold) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 </div>
             </div>
 

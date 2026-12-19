@@ -3,12 +3,176 @@ import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
 import $ from 'jquery';
 import DataTable from 'datatables.net';
+import AutoNumeric from 'autonumeric';
 
 window.Alpine = Alpine;
 window.Chart = Chart;
 window.$ = window.jQuery = $;
 window.DataTable = DataTable;
+window.AutoNumeric = AutoNumeric;
 
+// =========================================================================
+// AutoNumeric Global Setup (Format Indonesia: 1.500.000,50)
+// =========================================================================
+const anInstances = new WeakMap();
+const anHiddenInputs = new WeakMap();
+
+const anPresets = {
+    currency: {
+        digitGroupSeparator: '.',
+        decimalCharacter: ',',
+        decimalPlaces: 0,
+        minimumValue: '0',
+        emptyInputBehavior: 'zero',
+        modifyValueOnWheel: false,
+        watchExternalChanges: false,
+    },
+    'currency-signed': {
+        digitGroupSeparator: '.',
+        decimalCharacter: ',',
+        decimalPlaces: 0,
+        minimumValue: '-999999999999',
+        maximumValue: '999999999999',
+        emptyInputBehavior: 'zero',
+        modifyValueOnWheel: false,
+        watchExternalChanges: false,
+    },
+    integer: {
+        digitGroupSeparator: '.',
+        decimalCharacter: ',',
+        decimalPlaces: 0,
+        minimumValue: '0',
+        emptyInputBehavior: 'null',
+        modifyValueOnWheel: false,
+        watchExternalChanges: false,
+    },
+    decimal: {
+        digitGroupSeparator: '.',
+        decimalCharacter: ',',
+        decimalPlaces: 2,
+        decimalPlacesShownOnFocus: 2,
+        decimalPlacesShownOnBlur: 2,
+        minimumValue: '0',
+        emptyInputBehavior: 'null',
+        modifyValueOnWheel: false,
+        watchExternalChanges: false,
+    },
+};
+
+const syncAnHidden = (el) => {
+    const an = anInstances.get(el);
+    const hidden = anHiddenInputs.get(el);
+    if (!an || !hidden) return;
+    hidden.value = an.getNumericString();
+};
+
+window.initAutoNumeric = (el, presetOverride = null, optionsOverride = {}) => {
+    if (!el) return null;
+    if (anInstances.has(el)) return anInstances.get(el);
+
+    const presetName = presetOverride || el.dataset.autonumeric || 'integer';
+    const baseOptions = anPresets[presetName] || anPresets.integer;
+    const opts = { ...baseOptions, ...optionsOverride };
+
+    if (el.dataset.min !== undefined && el.dataset.min !== '') {
+        opts.minimumValue = String(el.dataset.min);
+    }
+    if (el.dataset.max !== undefined && el.dataset.max !== '') {
+        opts.maximumValue = String(el.dataset.max);
+    }
+    if (el.dataset.decimalPlaces !== undefined && el.dataset.decimalPlaces !== '') {
+        const dp = parseInt(el.dataset.decimalPlaces, 10);
+        if (!Number.isNaN(dp)) {
+            opts.decimalPlaces = dp;
+            opts.decimalPlacesShownOnFocus = dp;
+            opts.decimalPlacesShownOnBlur = dp;
+        }
+    }
+
+    // Jika input memiliki attribute name, pindahkan ke companion hidden input
+    // agar server selalu menerima angka mentah (contoh: "1500000" / "12.5").
+    const fieldName = el.getAttribute('name');
+    let hidden = null;
+    if (fieldName) {
+        hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.name = fieldName;
+        hidden.dataset.anHiddenFor = fieldName;
+        el.removeAttribute('name');
+        el.insertAdjacentElement('afterend', hidden);
+        anHiddenInputs.set(el, hidden);
+    }
+
+    // Normalize nilai awal dari blade (contoh "1500000.00" atau "10.50")
+    const rawInitial = el.value;
+    const an = new AutoNumeric(el, opts);
+    anInstances.set(el, an);
+
+    if (rawInitial !== '' && rawInitial !== null && rawInitial !== undefined) {
+        an.set(rawInitial);
+    }
+    syncAnHidden(el);
+
+    const emitChange = () => {
+        syncAnHidden(el);
+        el.dispatchEvent(new CustomEvent('an-change', {
+            bubbles: true,
+            detail: {
+                value: an.getNumber() ?? 0,
+                raw: an.getNumericString(),
+            },
+        }));
+    };
+
+    el.addEventListener('autoNumeric:rawValueModified', emitChange);
+    el.addEventListener('input', () => syncAnHidden(el));
+    el.addEventListener('change', emitChange);
+    el.addEventListener('blur', () => syncAnHidden(el));
+
+    return an;
+};
+
+window.setAutoNumericValue = (el, value, opts = {}) => {
+    if (!el) return;
+    const an = window.initAutoNumeric(el);
+    if (!an) return;
+
+    const updateOpts = {};
+    if (opts.min !== undefined && opts.min !== null && opts.min !== '') {
+        updateOpts.minimumValue = String(opts.min);
+    }
+    if (opts.max !== undefined && opts.max !== null && opts.max !== '') {
+        updateOpts.maximumValue = String(opts.max);
+    }
+    if (Object.keys(updateOpts).length > 0) {
+        an.update(updateOpts);
+    }
+
+    if (value === null || value === undefined || value === '') {
+        an.clear();
+    } else {
+        an.set(value);
+    }
+    syncAnHidden(el);
+};
+
+window.getAutoNumericValue = (el) => {
+    if (!el) return 0;
+    const an = anInstances.get(el);
+    if (!an) return Number(el.value) || 0;
+    const val = an.getNumber();
+    return Number.isNaN(val) || val === null ? 0 : val;
+};
+
+window.initAllAutoNumeric = (root = document) => {
+    root.querySelectorAll('[data-autonumeric]').forEach((el) => {
+        window.initAutoNumeric(el);
+    });
+};
+
+// =========================================================================
+// DataTables Server-Side Global Setup
+// =========================================================================
 DataTable.ext.errMode = 'none';
 
 const dtIndonesianLanguage = {
@@ -149,6 +313,7 @@ const ensureIdempotencyKey = (form) => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+    window.initAllAutoNumeric(document);
     document.querySelectorAll('form').forEach(ensureIdempotencyKey);
 });
 
@@ -156,6 +321,9 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('submit', (e) => {
     const form = e.target;
     if (!(form instanceof HTMLFormElement)) return;
+
+    // Pastikan seluruh hidden input AutoNumeric tersinkron sebelum submit
+    form.querySelectorAll('[data-autonumeric]').forEach(syncAnHidden);
 
     const method = (form.getAttribute('method') || 'GET').toUpperCase();
     if (method === 'GET') return;
@@ -183,4 +351,5 @@ document.addEventListener('submit', (e) => {
 });
 
 Alpine.start();
+
 

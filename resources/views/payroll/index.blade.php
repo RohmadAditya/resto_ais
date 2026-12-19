@@ -58,7 +58,7 @@
 {{-- Reusable Modal Penyesuaian Gaji --}}
 <div
     x-data="{ open: false, url: '', employee: '', amount: 0, notes: '' }"
-    @open-adjust-modal.window="url = $event.detail.url; employee = $event.detail.employee; amount = $event.detail.amount; notes = $event.detail.notes; open = true"
+    @open-adjust-modal.window="url = $event.detail.url; employee = $event.detail.employee; amount = $event.detail.amount; notes = $event.detail.notes; open = true; $nextTick(() => window.setAutoNumericValue($refs.adjustAmount, amount))"
     x-show="open"
     x-cloak
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 text-left"
@@ -70,7 +70,7 @@
             @method('PUT')
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Penyesuaian (+ Bonus / - Potongan)</label>
-                <input type="number" name="adjustment_amount" x-model="amount" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                <input type="text" inputmode="numeric" x-ref="adjustAmount" data-autonumeric="currency-signed" name="adjustment_amount" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs tabular-nums">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Penyesuaian</label>

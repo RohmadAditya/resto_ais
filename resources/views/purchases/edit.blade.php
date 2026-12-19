@@ -37,7 +37,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Kuantitas <span class="text-rose-500">*</span></label>
-                    <input type="number" step="0.01" min="0.01" name="quantity" value="{{ old('quantity', $purchase->quantity) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    <input type="text" inputmode="decimal" data-autonumeric="decimal" data-min="0.01" name="quantity" value="{{ old('quantity', $purchase->quantity) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Satuan <span class="text-rose-500">*</span></label>
@@ -45,7 +45,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Total Biaya Faktur (Rp) <span class="text-rose-500">*</span></label>
-                    <input type="number" min="0" name="total_cost" value="{{ old('total_cost', (int) $purchase->total_cost) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    <input type="text" inputmode="numeric" data-autonumeric="currency" data-min="0" name="total_cost" value="{{ old('total_cost', (int) $purchase->total_cost) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 </div>
             </div>
 

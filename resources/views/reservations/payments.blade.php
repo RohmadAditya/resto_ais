@@ -81,7 +81,7 @@
     {{-- Reusable Modal Input DP / Pelunasan --}}
     <div
         x-data="{ open: false, url: '', remaining: 0, remainingFmt: '0' }"
-        @open-rsv-pay.window="url = $event.detail.url; remaining = $event.detail.remaining; remainingFmt = $event.detail.remaining_fmt; open = true"
+        @open-rsv-pay.window="url = $event.detail.url; remaining = $event.detail.remaining; remainingFmt = $event.detail.remaining_fmt; open = true; $nextTick(() => window.setAutoNumericValue($refs.payAmount, remaining, { min: 1, max: remaining }))"
         x-show="open"
         x-cloak
         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 text-left"
@@ -112,7 +112,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
-                        <input type="number" name="amount" :max="remaining" min="1" :value="remaining" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                        <input type="text" inputmode="numeric" x-ref="payAmount" data-autonumeric="currency" data-min="1" name="amount" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs tabular-nums">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Bayar</label>
@@ -138,7 +138,7 @@
     {{-- Reusable Modal Refund Pembatalan --}}
     <div
         x-data="{ open: false, url: '', netPaid: 0, netPaidFmt: '0' }"
-        @open-rsv-refund.window="url = $event.detail.url; netPaid = $event.detail.net_paid; netPaidFmt = $event.detail.net_paid_fmt; open = true"
+        @open-rsv-refund.window="url = $event.detail.url; netPaid = $event.detail.net_paid; netPaidFmt = $event.detail.net_paid_fmt; open = true; $nextTick(() => window.setAutoNumericValue($refs.refundAmount, netPaid, { min: 1, max: netPaid }))"
         x-show="open"
         x-cloak
         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 text-left"
@@ -152,7 +152,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Refund (Rp)</label>
-                        <input type="number" name="amount" :max="netPaid" min="1" :value="netPaid" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                        <input type="text" inputmode="numeric" x-ref="refundAmount" data-autonumeric="currency" data-min="1" name="amount" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs tabular-nums">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Refund</label>

@@ -50,7 +50,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif PB1 (%)</label>
-                        <input type="number" step="0.01" min="0" max="100" name="pb1_rate" value="{{ old('pb1_rate', $setting->pb1_rate) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                        <input type="text" inputmode="decimal" data-autonumeric="decimal" data-min="0" data-max="100" name="pb1_rate" value="{{ old('pb1_rate', $setting->pb1_rate) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                     </div>
                     <div class="pt-4">
                         <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
@@ -78,7 +78,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Radius Toleransi (Meter)</label>
-                        <input type="number" name="geofence_radius_meters" value="{{ old('geofence_radius_meters', $setting->geofence_radius_meters) }}" min="10" max="5000" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                        <input type="text" inputmode="numeric" data-autonumeric="integer" data-min="10" data-max="5000" name="geofence_radius_meters" value="{{ old('geofence_radius_meters', $setting->geofence_radius_meters) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                     </div>
                 </div>
             </div>
@@ -115,7 +115,7 @@
             <div class="flex gap-2 items-end">
                 <div class="w-20">
                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Telat (m)</label>
-                    <input type="number" name="late_tolerance_minutes" value="15" min="0" required class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
+                    <input type="text" inputmode="numeric" data-autonumeric="integer" data-min="0" name="late_tolerance_minutes" value="15" required class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 </div>
                 <button type="submit" data-loading-text="..." class="rounded-lg bg-[#5D3A1A] hover:bg-[#442911] text-white px-3.5 py-2 text-xs font-semibold shrink-0">+ Shift</button>
             </div>

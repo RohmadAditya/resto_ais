@@ -28,7 +28,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Urutan Tampil <span class="text-rose-500">*</span></label>
-                    <input type="number" name="sort_order" value="{{ old('sort_order', $paymentMethod->sort_order) }}" min="0" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    <input type="text" inputmode="numeric" data-autonumeric="integer" data-min="0" name="sort_order" value="{{ old('sort_order', $paymentMethod->sort_order) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 </div>
             </div>
             <div>

@@ -28,7 +28,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Porsi Waste <span class="text-rose-500">*</span></label>
-                    <input type="number" name="quantity" min="1" value="{{ old('quantity', 1) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    <input type="text" inputmode="numeric" data-autonumeric="integer" data-min="1" name="quantity" value="{{ old('quantity', 1) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Insiden <span class="text-rose-500">*</span></label>

@@ -182,13 +182,14 @@
             {{-- Cash Input --}}
             <div x-show="activePaymentMethod?.type === 'cash'" class="space-y-2">
                 <label class="block text-xs font-semibold text-slate-700">Uang Tunai Diterima (Rp)</label>
-                <input type="number" x-model.number="cashReceived" min="0" step="500"
+                <input type="text" inputmode="numeric" x-ref="cashInput" data-autonumeric="currency" data-min="0" value="0"
+                       @an-change="cashReceived = $event.detail.value || 0"
                        class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-semibold tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 <div class="flex flex-wrap gap-1.5">
-                    <button type="button" @click="cashReceived = grandTotal" class="rounded-lg bg-amber-50 text-[#5D3A1A] px-2.5 py-1 text-[11px] font-semibold">Uang Pas</button>
-                    <button type="button" @click="cashReceived = 20000" class="rounded-lg bg-slate-100 text-slate-700 px-2.5 py-1 text-[11px] font-semibold">20rb</button>
-                    <button type="button" @click="cashReceived = 50000" class="rounded-lg bg-slate-100 text-slate-700 px-2.5 py-1 text-[11px] font-semibold">50rb</button>
-                    <button type="button" @click="cashReceived = 100000" class="rounded-lg bg-slate-100 text-slate-700 px-2.5 py-1 text-[11px] font-semibold">100rb</button>
+                    <button type="button" @click="cashReceived = grandTotal; window.setAutoNumericValue($refs.cashInput, grandTotal)" class="rounded-lg bg-amber-50 text-[#5D3A1A] px-2.5 py-1 text-[11px] font-semibold">Uang Pas</button>
+                    <button type="button" @click="cashReceived = 20000; window.setAutoNumericValue($refs.cashInput, 20000)" class="rounded-lg bg-slate-100 text-slate-700 px-2.5 py-1 text-[11px] font-semibold">20rb</button>
+                    <button type="button" @click="cashReceived = 50000; window.setAutoNumericValue($refs.cashInput, 50000)" class="rounded-lg bg-slate-100 text-slate-700 px-2.5 py-1 text-[11px] font-semibold">50rb</button>
+                    <button type="button" @click="cashReceived = 100000; window.setAutoNumericValue($refs.cashInput, 100000)" class="rounded-lg bg-slate-100 text-slate-700 px-2.5 py-1 text-[11px] font-semibold">100rb</button>
                 </div>
                 <div class="flex justify-between text-xs pt-1">
                     <span class="text-slate-500">Kembalian</span>

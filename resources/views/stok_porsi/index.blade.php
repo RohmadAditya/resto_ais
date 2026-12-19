@@ -49,7 +49,7 @@
     {{-- Reusable Modal Restock / Adjustment --}}
     <div
         x-data="{ open: false, actionType: 'restock', name: '', stock: 0, url: '' }"
-        @open-stock-modal.window="actionType = $event.detail.actionType; name = $event.detail.name; stock = $event.detail.stock; url = $event.detail.url; open = true"
+        @open-stock-modal.window="actionType = $event.detail.actionType; name = $event.detail.name; stock = $event.detail.stock; url = $event.detail.url; open = true; $nextTick(() => window.setAutoNumericValue($refs.qtyInput, actionType === 'restock' ? '' : stock, { min: 0 }))"
         x-show="open"
         x-cloak
         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 text-left"
@@ -63,7 +63,7 @@
                 <input type="hidden" name="action_type" :value="actionType">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1" x-text="actionType === 'restock' ? 'Jumlah Porsi Ditambahkan' : 'Jumlah Stok Fisik Baru'"></label>
-                    <input type="number" name="quantity" min="0" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    <input type="text" inputmode="numeric" x-ref="qtyInput" data-autonumeric="integer" data-min="0" name="quantity" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan</label>

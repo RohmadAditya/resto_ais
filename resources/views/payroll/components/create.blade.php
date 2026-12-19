@@ -37,7 +37,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nilai Default (Rp) <span class="text-rose-500">*</span></label>
-                <input type="number" name="default_amount" value="{{ old('default_amount', 0) }}" min="0" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                <input type="text" inputmode="numeric" data-autonumeric="currency" data-min="0" name="default_amount" value="{{ old('default_amount', 0) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
             </div>
             <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                 <input type="checkbox" name="is_active" value="1" checked class="rounded border-slate-300 text-[#5D3A1A]">

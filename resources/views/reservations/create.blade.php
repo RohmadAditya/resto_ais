@@ -51,11 +51,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Pax <span class="text-rose-500">*</span></label>
-                    <input type="number" name="pax_count" x-model.number="pax" min="1" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    <input type="text" inputmode="numeric" data-autonumeric="integer" data-min="1" name="pax_count" value="{{ old('pax_count', 50) }}" @an-change="pax = $event.detail.value || 0" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Harga per Pax (Rp) <span class="text-rose-500">*</span></label>
-                    <input type="number" name="price_per_pax" x-model.number="price" min="0" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                    <input type="text" inputmode="numeric" data-autonumeric="currency" data-min="0" name="price_per_pax" value="{{ old('price_per_pax', 35000) }}" @an-change="price = $event.detail.value || 0" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#5D3A1A] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Jatuh Tempo Pelunasan</label>
