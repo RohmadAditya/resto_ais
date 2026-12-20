@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Stok Porsi Menu')
-@section('breadcrumb', 'Stok & Pembelian / Stok Porsi Menu')
+@section('breadcrumb', 'Stok / Stok Porsi Menu')
 
 @section('content')
 <div class="space-y-6">
@@ -103,7 +103,7 @@
                                 {{ $mv->quantity_change >= 0 ? '+' . $mv->quantity_change : $mv->quantity_change }}
                             </td>
                             <td class="py-2.5 text-right tabular-nums">{{ $mv->stock_after }}</td>
-                            <td class="py-2.5 text-slate-600">{{ $mv->creator?->name ?? '-' }}</td>
+                            <td class="py-2.5 text-slate-600">{{ $mv->creator?->username ?? '-' }}</td>
                             <td class="py-2.5 text-slate-500">{{ $mv->notes ?? '-' }}</td>
                         </tr>
                     @empty

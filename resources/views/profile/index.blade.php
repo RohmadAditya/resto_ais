@@ -12,12 +12,12 @@
 
     <div class="bg-white rounded-2xl border border-slate-200/80 p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
         <div>
-            <div class="text-xs text-slate-400">Nama Lengkap</div>
-            <div class="font-semibold text-slate-800 mt-0.5">{{ $user->name }}</div>
+            <div class="text-xs text-slate-400">Username Login</div>
+            <div class="font-semibold text-slate-800 mt-0.5">{{ $user->username }}</div>
         </div>
         <div>
-            <div class="text-xs text-slate-400">Username</div>
-            <div class="font-semibold text-slate-800 mt-0.5">{{ $user->username }}</div>
+            <div class="text-xs text-slate-400">Email</div>
+            <div class="font-semibold text-slate-800 mt-0.5">{{ $user->email ?: '-' }}</div>
         </div>
         <div>
             <div class="text-xs text-slate-400">Peran (Role)</div>

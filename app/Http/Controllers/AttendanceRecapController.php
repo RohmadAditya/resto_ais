@@ -42,7 +42,7 @@ class AttendanceRecapController extends Controller
                         $img = '<a href="'.$url.'" target="_blank" class="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 shrink-0"><img src="'.$url.'" alt="Selfie" class="w-full h-full object-cover"></a>';
                     }
 
-                    return '<div class="flex items-center gap-2.5">'.$img.'<span class="font-semibold text-slate-800">'.e($a->employee?->name ?? '-').'</span></div>';
+                    return '<div class="flex items-center gap-2.5">'.$img.'<span class="font-semibold text-slate-800">'.e($a->employee?->username ?? '-').'</span></div>';
                 })
                 ->editColumn('shift_name_snapshot', fn (Attendance $a) => '<span class="text-slate-600">'.e($a->shift_name_snapshot).'</span>')
                 ->addColumn('in_out', fn (Attendance $a) => '<span class="tabular-nums">'.e($a->clock_in_at?->format('H:i') ?? '-').' / '.e($a->clock_out_at?->format('H:i') ?? '-').'</span>')
@@ -58,7 +58,7 @@ class AttendanceRecapController extends Controller
                 ->addColumn('action', function (Attendance $a) {
                     $payload = e(json_encode([
                         'url' => route('absensi.recap.correct', $a),
-                        'employee' => $a->employee?->name ?? '-',
+                        'employee' => $a->employee?->username ?? '-',
                         'date' => $a->attendance_date->format('d/m/Y'),
                         'shift_id' => $a->shift_id,
                         'status' => $a->status,
@@ -70,13 +70,13 @@ class AttendanceRecapController extends Controller
                     return '<button type="button" data-open-recap="'.$payload.'" class="inline-flex items-center rounded-lg bg-amber-50 hover:bg-amber-100 text-[#5D3A1A] px-3 py-1.5 font-semibold whitespace-nowrap">Koreksi / Lembur</button>';
                 })
                 ->filterColumn('employee_name', function ($query, $keyword) {
-                    $query->whereHas('employee', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
+                    $query->whereHas('employee', fn ($q) => $q->where('username', 'like', "%{$keyword}%"));
                 })
                 ->rawColumns(['attendance_date', 'employee_name', 'shift_name_snapshot', 'in_out', 'distance_meters', 'status', 'approved_overtime_hours', 'action'])
                 ->toJson();
         }
 
-        $employees = User::orderBy('name')->get();
+        $employees = User::orderBy('username')->get();
         $shifts = WorkShift::where('is_active', true)->orderBy('start_time')->get();
 
         return view('attendance.recap', compact('employees', 'shifts'));
@@ -109,6 +109,6 @@ class AttendanceRecapController extends Controller
 
         AuditLog::record('correct_attendance_and_overtime', $attendance, $old, $attendance->fresh()->toArray());
 
-        return back()->with('success', "Rekap kehadiran {$attendance->employee?->name} berhasil diperbarui.");
+        return back()->with('success', "Rekap kehadiran {$attendance->employee?->username} berhasil diperbarui.");
     }
 }

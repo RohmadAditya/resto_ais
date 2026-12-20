@@ -368,15 +368,23 @@ class ReportService
 
     private function detailPembelianSupplier(string $startStr, string $endStr): array
     {
-        $purchases = Purchase::with('supplier')->whereBetween('purchase_date', [$startStr, $endStr])->latest('purchase_date')->get();
+        $purchases = Purchase::with(['supplier', 'items'])->whereBetween('purchase_date', [$startStr, $endStr])->latest('purchase_date')->get();
 
-        $rows = $purchases->map(fn (Purchase $p) => [
-            $p->purchase_code,
-            $p->supplier?->name ?? '-',
-            "{$p->item_name} ({$p->quantity} {$p->unit})",
-            $p->purchase_date->format('d/m/Y'),
-            number_format($p->total_cost, 0, ',', '.'),
-        ])->all();
+        $rows = $purchases->map(function (Purchase $p) {
+            $itemSummary = $p->items->map(function ($item) {
+                $qty = rtrim(rtrim(number_format((float) $item->quantity, 2, ',', '.'), '0'), ',');
+
+                return "{$item->item_name} ({$qty} {$item->unit})";
+            })->implode(', ');
+
+            return [
+                $p->purchase_code,
+                $p->supplier?->name ?? '-',
+                $itemSummary ?: '-',
+                $p->purchase_date->format('d/m/Y'),
+                number_format((float) $p->total_cost, 0, ',', '.'),
+            ];
+        })->all();
 
         return [
             'title' => 'Laporan Pembelian & Supplier',
@@ -436,7 +444,7 @@ class ReportService
             ->get();
 
         $rows = $payrolls->map(fn (PayrollRecord $p) => [
-            $p->employee?->name ?? '-',
+            $p->employee?->username ?? '-',
             $p->present_days.' hari',
             $p->late_count.'x',
             number_format($p->approved_overtime_hours, 1).' jam',

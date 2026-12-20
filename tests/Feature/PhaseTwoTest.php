@@ -114,15 +114,44 @@ class PhaseTwoTest extends TestCase
         $supplier = Supplier::firstOrFail();
         $menu = MenuItem::where('code', 'LK-001')->firstOrFail(); // price 18000, stock 24
 
-        // Create Purchase
+        // Create Purchase (multi-item)
         $this->actingAs($gudang)->post('/pembelian', [
             'supplier_id' => $supplier->id,
             'purchase_date' => now()->format('Y-m-d'),
+            'items' => [
+                1 => [
+                    'item_name' => 'Ayam Potong Segar',
+                    'quantity' => 15,
+                    'unit' => 'kg',
+                    'total_cost' => 525000,
+                ],
+                3 => [
+                    'item_name' => 'Minyak Goreng',
+                    'quantity' => 5,
+                    'unit' => 'liter',
+                    'total_cost' => 95000,
+                ],
+            ],
+        ])->assertRedirect('/pembelian');
+
+        $this->assertDatabaseCount('purchases', 1);
+        $this->assertDatabaseHas('purchases', [
+            'supplier_id' => $supplier->id,
+            'total_cost' => 620000,
+        ]);
+        $this->assertDatabaseCount('purchase_items', 2);
+        $this->assertDatabaseHas('purchase_items', [
             'item_name' => 'Ayam Potong Segar',
             'quantity' => 15,
             'unit' => 'kg',
             'total_cost' => 525000,
-        ])->assertRedirect('/pembelian');
+        ]);
+        $this->assertDatabaseHas('purchase_items', [
+            'item_name' => 'Minyak Goreng',
+            'quantity' => 5,
+            'unit' => 'liter',
+            'total_cost' => 95000,
+        ]);
 
         // Supplier with purchase history cannot be deleted
         $this->actingAs($gudang)->delete("/master/supplier/{$supplier->id}")

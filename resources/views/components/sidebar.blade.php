@@ -3,7 +3,8 @@
     $role = $user->role;
 
     $isKasirOpen = request()->routeIs('pos.*');
-    $isStokOpen = request()->routeIs('purchases.*', 'stok-porsi.*', 'waste.*');
+    $isPembelianOpen = request()->routeIs('purchases.*');
+    $isStokOpen = request()->routeIs('stok-porsi.*', 'waste.*');
     $isReservasiOpen = request()->routeIs('reservasi.*');
     $isSdmOpen = request()->routeIs('absensi.*', 'payroll.*');
     $isLaporanOpen = request()->routeIs('reports.*');
@@ -59,18 +60,31 @@
             </div>
         @endif
 
-        {{-- Group 2: Stok & Pembelian --}}
+        {{-- Group 2: Pembelian --}}
         @if (in_array($role, ['owner', 'supervisor', 'gudang']))
-            <div x-data="{ open: {{ $isStokOpen ? 'true' : 'false' }} }" class="pt-1">
+            <div x-data="{ open: {{ $isPembelianOpen ? 'true' : 'false' }} }" class="pt-1">
                 <button @click="open = !open" type="button" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium transition-colors">
                     <span class="flex items-center gap-3">
-                        <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                        <span>Stok &amp; Pembelian</span>
+                        <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <span>Pembelian</span>
                     </span>
                     <svg :class="open ? 'rotate-90' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
                 <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
                     <a href="{{ route('purchases.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('purchases.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Barang Datang</a>
+                </div>
+            </div>
+
+            {{-- Group 3: Stok --}}
+            <div x-data="{ open: {{ $isStokOpen ? 'true' : 'false' }} }" class="pt-1">
+                <button @click="open = !open" type="button" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium transition-colors">
+                    <span class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span>Stok</span>
+                    </span>
+                    <svg :class="open ? 'rotate-90' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+                <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
                     <a href="{{ route('stok-porsi.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('stok-porsi.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Stok Porsi Menu</a>
                     <a href="{{ route('waste.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('waste.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Barang Rusak / Waste</a>
                 </div>
@@ -187,7 +201,7 @@
         <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#5D3A1A] to-[#7C4F26] p-4 text-white shadow-md">
             <div class="absolute -right-6 -bottom-6 w-20 h-20 rounded-full bg-white/10 pointer-events-none"></div>
             <div class="text-[11px] font-medium text-amber-200">Outlet Pusat</div>
-            <div class="font-semibold text-sm truncate mt-0.5">{{ $user->name }}</div>
+            <div class="font-semibold text-sm truncate mt-0.5">{{ $user->username }}</div>
             <div class="text-[11px] text-amber-300 mb-3">{{ $user->roleLabel() }}</div>
             <a href="{{ route('absensi.index') }}" class="inline-flex items-center justify-center w-full gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-1.5 text-xs font-medium text-white transition-colors">
                 <span>Absensi Saya</span>

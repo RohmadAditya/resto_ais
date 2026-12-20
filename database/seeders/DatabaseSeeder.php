@@ -32,7 +32,6 @@ class DatabaseSeeder extends Seeder
 
         $users = [
             [
-                'name' => 'Bu Ais (Owner)',
                 'username' => 'owner',
                 'email' => 'owner@buais.id',
                 'phone' => '081234567890',
@@ -44,7 +43,6 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ],
             [
-                'name' => 'Rina Kartika',
                 'username' => 'spv',
                 'email' => 'spv@buais.id',
                 'phone' => '081234567891',
@@ -56,7 +54,6 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ],
             [
-                'name' => 'Dina Marlina',
                 'username' => 'kasir',
                 'email' => 'kasir@buais.id',
                 'phone' => '081234567892',
@@ -68,7 +65,6 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ],
             [
-                'name' => 'Budi Santoso',
                 'username' => 'gudang',
                 'email' => 'gudang@buais.id',
                 'phone' => '081234567893',
@@ -80,7 +76,6 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ],
             [
-                'name' => 'Siti Aminah',
                 'username' => 'pelayan',
                 'email' => 'pelayan@buais.id',
                 'phone' => '081234567894',

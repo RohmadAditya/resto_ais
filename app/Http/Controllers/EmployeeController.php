@@ -24,8 +24,7 @@ class EmployeeController extends Controller
             }
 
             return DataTables::eloquent($query)
-                ->editColumn('name', fn (User $emp) => '<span class="font-semibold text-slate-800">'.e($emp->name).'</span>')
-                ->editColumn('username', fn (User $emp) => '<span class="font-mono text-slate-500">'.e($emp->username).'</span>')
+                ->editColumn('username', fn (User $emp) => '<span class="font-semibold text-slate-800">'.e($emp->username).'</span>')
                 ->editColumn('role', fn (User $emp) => '<span class="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#5D3A1A]">'.e($emp->roleLabel()).'</span>')
                 ->addColumn('shift_name', fn (User $emp) => '<span class="text-slate-600">'.e($emp->defaultShift?->name ?? '-').'</span>')
                 ->editColumn('base_salary', fn (User $emp) => '<span class="tabular-nums text-slate-700">Rp '.number_format((float) $emp->base_salary, 0, ',', '.').'</span>')
@@ -34,12 +33,11 @@ class EmployeeController extends Controller
                     : '<span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">Nonaktif</span>')
                 ->addColumn('action', function (User $emp) {
                     $payload = [
-                        'title' => 'Edit Pegawai: '.$emp->name,
+                        'title' => 'Edit Pegawai: '.$emp->username,
                         'action' => route('master.employees.update', $emp),
                         'deleteAction' => route('master.employees.destroy', $emp),
                         'resetPasswordAction' => route('master.employees.reset-password', $emp),
                         'data' => [
-                            'name' => $emp->name,
                             'username' => $emp->username,
                             'phone' => $emp->phone ?? '',
                             'email' => $emp->email ?? '',
@@ -56,7 +54,7 @@ class EmployeeController extends Controller
                 ->filterColumn('shift_name', function ($query, $keyword) {
                     $query->whereHas('defaultShift', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
                 })
-                ->rawColumns(['name', 'username', 'role', 'shift_name', 'base_salary', 'is_active', 'action'])
+                ->rawColumns(['username', 'role', 'shift_name', 'base_salary', 'is_active', 'action'])
                 ->toJson();
         }
 
@@ -67,12 +65,11 @@ class EmployeeController extends Controller
             $emp = User::find($request->integer('edit'));
             if ($emp) {
                 $initialEdit = [
-                    'title' => 'Edit Pegawai: '.$emp->name,
+                    'title' => 'Edit Pegawai: '.$emp->username,
                     'action' => route('master.employees.update', $emp),
                     'deleteAction' => route('master.employees.destroy', $emp),
                     'resetPasswordAction' => route('master.employees.reset-password', $emp),
                     'data' => [
-                        'name' => $emp->name,
                         'username' => $emp->username,
                         'phone' => $emp->phone ?? '',
                         'email' => $emp->email ?? '',
@@ -97,7 +94,6 @@ class EmployeeController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
             'username' => ['required', 'string', 'max:80', Rule::unique('users_employees', 'username')],
             'email' => ['nullable', 'email', 'max:150', Rule::unique('users_employees', 'email')],
             'phone' => ['nullable', 'string', 'max:30'],
@@ -112,7 +108,6 @@ class EmployeeController extends Controller
         ]);
 
         $employee = User::create([
-            'name' => $validated['name'],
             'username' => $validated['username'],
             'email' => $validated['email'] ?? null,
             'phone' => $validated['phone'] ?? null,
@@ -137,7 +132,6 @@ class EmployeeController extends Controller
     public function update(Request $request, User $employee): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
             'username' => ['required', 'string', 'max:80', Rule::unique('users_employees', 'username')->ignore($employee->id)],
             'email' => ['nullable', 'email', 'max:150', Rule::unique('users_employees', 'email')->ignore($employee->id)],
             'phone' => ['nullable', 'string', 'max:30'],
@@ -167,7 +161,6 @@ class EmployeeController extends Controller
 
         $old = collect($employee->toArray())->except('password')->toArray();
         $employee->update([
-            'name' => $validated['name'],
             'username' => $validated['username'],
             'email' => $validated['email'] ?? null,
             'phone' => $validated['phone'] ?? null,
@@ -195,7 +188,7 @@ class EmployeeController extends Controller
         $employee->update(['password' => $validated['new_password']]);
         AuditLog::record('reset_employee_password', $employee);
 
-        return back()->with('success', "Kata sandi untuk {$employee->name} berhasil direset.");
+        return back()->with('success', "Kata sandi untuk {$employee->username} berhasil direset.");
     }
 
     public function destroy(User $employee): RedirectResponse

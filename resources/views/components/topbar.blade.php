@@ -66,7 +66,7 @@
                     {{ $user->initials() }}
                 </div>
                 <div class="hidden sm:block text-left">
-                    <div class="text-xs font-semibold text-slate-800 leading-tight">{{ $user->name }}</div>
+                    <div class="text-xs font-semibold text-slate-800 leading-tight">{{ $user->username }}</div>
                     <div class="text-[11px] text-slate-400 leading-tight">{{ $user->roleLabel() }}</div>
                 </div>
                 <svg class="w-4 h-4 text-slate-400 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -74,7 +74,7 @@
 
             <div x-show="open" x-cloak @click.outside="open = false" class="absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-slate-200 shadow-lg py-1.5 z-50 text-xs">
                 <div class="px-4 py-2 border-b border-slate-100 sm:hidden">
-                    <div class="font-semibold text-slate-800">{{ $user->name }}</div>
+                    <div class="font-semibold text-slate-800">{{ $user->username }}</div>
                     <div class="text-slate-400">{{ $user->roleLabel() }}</div>
                 </div>
                 <a href="{{ route('profile.index') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-slate-50">Profil Saya &amp; Ubah Sandi</a>

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Purchase extends Model
@@ -15,9 +16,6 @@ class Purchase extends Model
         'purchase_code',
         'supplier_id',
         'purchase_date',
-        'item_name',
-        'quantity',
-        'unit',
         'total_cost',
         'notes',
         'status',
@@ -28,7 +26,6 @@ class Purchase extends Model
     {
         return [
             'purchase_date' => 'date',
-            'quantity' => 'decimal:2',
             'total_cost' => 'decimal:2',
         ];
     }
@@ -41,5 +38,10 @@ class Purchase extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(PurchaseItem::class);
     }
 }

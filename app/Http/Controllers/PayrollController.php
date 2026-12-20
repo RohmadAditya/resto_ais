@@ -29,7 +29,7 @@ class PayrollController extends Controller
             $totalPayrollExpense = (float) (clone $query)->sum('net_salary');
 
             return DataTables::eloquent($query)
-                ->addColumn('employee_name', fn (PayrollRecord $r) => '<div class="font-semibold text-slate-800">'.e($r->employee?->name ?? '-').'</div><div class="text-[11px] text-slate-400">'.e($r->employee?->roleLabel() ?? '').'</div>')
+                ->addColumn('employee_name', fn (PayrollRecord $r) => '<div class="font-semibold text-slate-800">'.e($r->employee?->username ?? '-').'</div><div class="text-[11px] text-slate-400">'.e($r->employee?->roleLabel() ?? '').'</div>')
                 ->editColumn('present_days', fn (PayrollRecord $r) => '<span class="tabular-nums">'.e($r->present_days).' hr</span>')
                 ->editColumn('approved_overtime_hours', fn (PayrollRecord $r) => '<span class="tabular-nums">'.number_format((float) $r->approved_overtime_hours, 1).' jam</span>')
                 ->editColumn('base_salary', fn (PayrollRecord $r) => '<span class="tabular-nums">Rp '.number_format((float) $r->base_salary, 0, ',', '.').'</span>')
@@ -44,7 +44,7 @@ class PayrollController extends Controller
                     if ($r->status === 'draft') {
                         $adjPayload = e(json_encode([
                             'url' => route('payroll.adjust', $r),
-                            'employee' => $r->employee?->name ?? '-',
+                            'employee' => $r->employee?->username ?? '-',
                             'amount' => (int) $r->adjustment_amount,
                             'notes' => $r->adjustment_notes ?? '',
                         ]));
@@ -57,7 +57,7 @@ class PayrollController extends Controller
                     return '<div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">'.$html.'</div>';
                 })
                 ->filterColumn('employee_name', function ($query, $keyword) {
-                    $query->whereHas('employee', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
+                    $query->whereHas('employee', fn ($q) => $q->where('username', 'like', "%{$keyword}%"));
                 })
                 ->with('totalPayrollExpenseFormatted', 'Rp '.number_format($totalPayrollExpense, 0, ',', '.'))
                 ->rawColumns(['employee_name', 'present_days', 'approved_overtime_hours', 'base_salary', 'total_additions', 'total_deductions', 'net_salary', 'status', 'action'])
@@ -109,14 +109,14 @@ class PayrollController extends Controller
 
         AuditLog::record('adjust_payroll', $record, $old, $record->fresh()->toArray());
 
-        return back()->with('success', "Penyesuaian gaji {$record->employee?->name} berhasil disimpan.");
+        return back()->with('success', "Penyesuaian gaji {$record->employee?->username} berhasil disimpan.");
     }
 
     public function finalize(PayrollRecord $record, PayrollService $service): RedirectResponse
     {
         $service->finalize($record, Auth::user());
 
-        return back()->with('success', "Payroll {$record->employee?->name} berhasil difinalisasi.");
+        return back()->with('success', "Payroll {$record->employee?->username} berhasil difinalisasi.");
     }
 
     public function payslip(PayrollRecord $record): View

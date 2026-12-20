@@ -64,7 +64,7 @@
         <div class="line"></div>
         <div class="row"><span>No:</span><span>{{ $transaction->transaction_code }}</span></div>
         <div class="row"><span>Tgl:</span><span>{{ $transaction->created_at->format('d/m/Y H:i') }}</span></div>
-        <div class="row"><span>Kasir:</span><span>{{ $transaction->cashier?->name }}</span></div>
+        <div class="row"><span>Kasir:</span><span>{{ $transaction->cashier?->username }}</span></div>
         @if ($transaction->status === 'void')
             <div class="center bold" style="margin-top:4px; color:#b91c1c;">*** TRANSAKSI VOID ***</div>
         @endif

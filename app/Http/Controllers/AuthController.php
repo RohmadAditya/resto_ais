@@ -26,14 +26,17 @@ class AuthController extends Controller
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
         ], [
-            'username.required' => 'Username wajib diisi.',
+            'username.required' => 'Username atau email wajib diisi.',
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        if (! Auth::attempt(['username' => $credentials['username'], 'password' => $credentials['password']], $request->boolean('remember'))) {
+        $login = trim($credentials['username']);
+        $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        if (! Auth::attempt([$field => $login, 'password' => $credentials['password']], $request->boolean('remember'))) {
             return back()
                 ->withInput($request->only('username'))
-                ->withErrors(['username' => 'Username atau kata sandi tidak sesuai.']);
+                ->withErrors(['username' => 'Username/email atau kata sandi tidak sesuai.']);
         }
 
         $user = Auth::user();

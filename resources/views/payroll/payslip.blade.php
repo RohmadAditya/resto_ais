@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Slip Gaji — {{ $record->employee?->name }}</title>
+    <title>Slip Gaji — {{ $record->employee?->username }}</title>
     @vite(['resources/css/app.css'])
     <style>
         @media print {
@@ -38,8 +38,8 @@
 
         <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 rounded-xl p-4">
             <div>
-                <div class="text-slate-400">Nama Pegawai</div>
-                <div class="font-bold text-slate-800 mt-0.5">{{ $record->employee?->name }}</div>
+                <div class="text-slate-400">Username Pegawai</div>
+                <div class="font-bold text-slate-800 mt-0.5">{{ $record->employee?->username }}</div>
             </div>
             <div>
                 <div class="text-slate-400">Jabatan / Role</div>
@@ -85,7 +85,7 @@
 
         <div class="pt-6 border-t border-slate-200 flex justify-between text-[11px] text-slate-400">
             <span>Dicetak pada {{ now()->format('d/m/Y H:i') }}</span>
-            <span>Disetujui oleh: {{ $record->finalizer?->name ?? 'Owner' }}</span>
+            <span>Disetujui oleh: {{ $record->finalizer?->username ?? 'Owner' }}</span>
         </div>
     </div>
 </body>

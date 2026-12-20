@@ -31,7 +31,7 @@ class PosHistoryController extends Controller
             return DataTables::eloquent($query)
                 ->editColumn('transaction_code', fn (PosTransaction $tx) => '<span class="font-mono font-semibold text-slate-800">'.e($tx->transaction_code).'</span>')
                 ->editColumn('created_at', fn (PosTransaction $tx) => '<span class="text-slate-500 tabular-nums">'.e($tx->created_at->format('d/m/Y H:i')).'</span>')
-                ->addColumn('cashier_name', fn (PosTransaction $tx) => '<span class="text-slate-600">'.e($tx->cashier?->name ?? '-').'</span>')
+                ->addColumn('cashier_name', fn (PosTransaction $tx) => '<span class="text-slate-600">'.e($tx->cashier?->username ?? '-').'</span>')
                 ->editColumn('payment_method_name_snapshot', fn (PosTransaction $tx) => '<span class="text-slate-600">'.e($tx->payment_method_name_snapshot).'</span>')
                 ->editColumn('grand_total', fn (PosTransaction $tx) => '<span class="font-bold tabular-nums text-slate-800">Rp '.number_format((float) $tx->grand_total, 0, ',', '.').'</span>')
                 ->editColumn('status', fn (PosTransaction $tx) => $tx->status === 'completed'
@@ -54,7 +54,7 @@ class PosHistoryController extends Controller
                     return '<div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">'.$html.'</div>';
                 })
                 ->filterColumn('cashier_name', function ($query, $keyword) {
-                    $query->whereHas('cashier', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
+                    $query->whereHas('cashier', fn ($q) => $q->where('username', 'like', "%{$keyword}%"));
                 })
                 ->rawColumns(['transaction_code', 'created_at', 'cashier_name', 'payment_method_name_snapshot', 'grand_total', 'status', 'action'])
                 ->toJson();

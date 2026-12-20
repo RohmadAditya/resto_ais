@@ -16,7 +16,7 @@
             <select id="filter-employee" class="dt-filter rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Pegawai</option>
                 @foreach ($employees as $emp)
-                    <option value="{{ $emp->id }}">{{ $emp->name }}</option>
+                    <option value="{{ $emp->id }}">{{ $emp->username }}</option>
                 @endforeach
             </select>
             <select id="filter-status" class="dt-filter rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">

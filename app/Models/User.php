@@ -23,7 +23,6 @@ class User extends Authenticatable
     ];
 
     protected $fillable = [
-        'name',
         'username',
         'email',
         'phone',
@@ -83,10 +82,12 @@ class User extends Authenticatable
 
     public function initials(): string
     {
-        $words = preg_split('/\s+/', trim($this->name));
+        $words = preg_split('/[\s._-]+/', trim($this->username));
         $initials = '';
         foreach (array_slice($words, 0, 2) as $word) {
-            $initials .= mb_strtoupper(mb_substr($word, 0, 1));
+            if ($word !== '') {
+                $initials .= mb_strtoupper(mb_substr($word, 0, 1));
+            }
         }
 
         return $initials ?: 'U';

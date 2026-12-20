@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Barang Rusak / Basi (Waste)')
-@section('breadcrumb', 'Stok & Pembelian / Barang Rusak / Waste')
+@section('breadcrumb', 'Stok / Barang Rusak / Waste')
 
 @section('content')
 @php

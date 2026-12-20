@@ -51,16 +51,19 @@ class DataTablesTest extends TestCase
             'status' => 'completed',
         ]);
 
-        Purchase::create([
+        $purchase = Purchase::create([
             'purchase_code' => 'PO-TEST-001',
             'supplier_id' => $supplier->id,
             'purchase_date' => now()->format('Y-m-d'),
+            'total_cost' => 150000,
+            'status' => 'paid',
+            'created_by' => $this->owner->id,
+        ]);
+        $purchase->items()->create([
             'item_name' => 'Beras Pandan Wangi',
             'quantity' => 10,
             'unit' => 'kg',
             'total_cost' => 150000,
-            'status' => 'paid',
-            'created_by' => $this->owner->id,
         ]);
 
         StockMovementWaste::create([

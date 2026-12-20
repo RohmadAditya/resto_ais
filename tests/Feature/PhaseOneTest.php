@@ -39,6 +39,13 @@ class PhaseOneTest extends TestCase
             $response->assertRedirect($expectedPath);
             $this->post('/logout');
         }
+
+        // Login menggunakan email
+        $this->post('/login', [
+            'username' => 'owner@buais.id',
+            'password' => 'password',
+        ])->assertRedirect('/dashboard');
+        $this->post('/logout');
     }
 
     public function test_rbac_blocks_unauthorized_roles_and_allows_waiter_payment_status_view(): void

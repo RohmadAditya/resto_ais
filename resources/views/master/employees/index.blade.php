@@ -18,7 +18,6 @@
         deleteAction: '',
         resetPasswordAction: '',
         form: {
-            name: '',
             username: '',
             phone: '',
             email: '',
@@ -35,7 +34,6 @@
             this.deleteAction = '';
             this.resetPasswordAction = '';
             this.form = {
-                name: '',
                 username: '',
                 phone: '',
                 email: '',
@@ -60,7 +58,6 @@
             this.deleteAction = payload.deleteAction || '';
             this.resetPasswordAction = payload.resetPasswordAction || '';
             this.form = {
-                name: payload.data.name ?? '',
                 username: payload.data.username ?? '',
                 phone: payload.data.phone ?? '',
                 email: payload.data.email ?? '',
@@ -90,7 +87,6 @@
                 this.deleteAction = @js(old('_modal_delete_action', ''));
                 this.resetPasswordAction = @js(old('_modal_reset_action', ''));
                 this.form = {
-                    name: @js(old('name', '')),
                     username: @js(old('username', '')),
                     phone: @js(old('phone', '')),
                     email: @js(old('email', '')),
@@ -139,8 +135,7 @@
         <table id="employees-table" class="w-full text-left text-xs">
             <thead>
                 <tr>
-                    <th>Nama Pegawai</th>
-                    <th>Username</th>
+                    <th>Username Login</th>
                     <th>Role RBAC</th>
                     <th>Shift Default</th>
                     <th class="text-right">Gaji Pokok</th>
@@ -164,15 +159,9 @@
             <input type="hidden" name="_modal_delete_action" :value="deleteAction">
             <input type="hidden" name="_modal_reset_action" :value="resetPasswordAction">
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
-                    <input type="text" name="name" x-model="form.name" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username Login <span class="text-rose-500">*</span></label>
-                    <input type="text" name="username" x-model="form.username" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
-                </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Username Login <span class="text-rose-500">*</span></label>
+                <input type="text" name="username" x-model="form.username" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -272,7 +261,6 @@ document.addEventListener('DOMContentLoaded', () => {
             d.role = document.getElementById('filter-role').value;
         },
         columns: [
-            { data: 'name', name: 'name' },
             { data: 'username', name: 'username' },
             { data: 'role', name: 'role' },
             { data: 'shift_name', name: 'shift_name', orderable: false },
