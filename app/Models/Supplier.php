@@ -11,6 +11,8 @@ class Supplier extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $table = 'supplier';
+
     protected $fillable = [
         'name',
         'pic_name',
@@ -18,6 +20,12 @@ class Supplier extends Model
         'address',
         'commodity_category',
         'is_active',
+        'status_aktif',
+        'kode_supplier',
+        'nama_supplier',
+        'email_supplier',
+        'alamat_supplier',
+        'kategori_supplier',
     ];
 
     protected function casts(): array

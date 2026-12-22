@@ -5,16 +5,36 @@ namespace Database\Seeders;
 use App\Models\MenuCategory;
 use App\Models\MenuItem;
 use App\Models\PaymentMethod;
+use App\Models\ReservationCategory;
 use App\Models\RestaurantSetting;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Models\WorkShift;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(TipeCoaSeeder::class);
+
+        $roleIds = [];
+        $roles = [
+            ['kode' => 'owner', 'nama' => 'Owner', 'deskripsi' => 'Pemilik restoran dengan akses penuh', 'is_system' => true],
+            ['kode' => 'supervisor', 'nama' => 'Supervisor (SPV)', 'deskripsi' => 'Supervisor operasional restoran', 'is_system' => true],
+            ['kode' => 'kasir', 'nama' => 'Staff — Kasir', 'deskripsi' => 'Operator POS dan kasir', 'is_system' => true],
+            ['kode' => 'gudang', 'nama' => 'Staff — Gudang/Dapur', 'deskripsi' => 'Pengelolaan stok, pembelian, dan dapur', 'is_system' => true],
+            ['kode' => 'pelayan', 'nama' => 'Staff — Pelayan', 'deskripsi' => 'Pelayanan dan reservasi acara', 'is_system' => true],
+        ];
+        foreach ($roles as $role) {
+            DB::table('roles')->updateOrInsert(
+                ['kode' => $role['kode']],
+                array_merge($role, ['created_at' => now(), 'updated_at' => now()])
+            );
+            $roleIds[$role['kode']] = DB::table('roles')->where('kode', $role['kode'])->value('id');
+        }
+
         $shiftPagi = WorkShift::firstOrCreate(
             ['name' => 'Shift Pagi'],
             ['start_time' => '07:00:00', 'end_time' => '15:00:00', 'late_tolerance_minutes' => 15, 'is_active' => true]
@@ -89,7 +109,17 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($users as $userData) {
+            $userData['name'] = $userData['username'];
+            $userData['nama_lengkap'] = ucfirst($userData['username']);
+            $userData['role_id'] = $roleIds[$userData['role']] ?? null;
             User::firstOrCreate(['username' => $userData['username']], $userData);
+        }
+
+        foreach (['Wedding', 'Arisan', 'Corporate Meeting', 'Syukuran', 'Ulang Tahun'] as $index => $categoryName) {
+            ReservationCategory::firstOrCreate(
+                ['name' => $categoryName],
+                ['sort_order' => $index + 1, 'is_active' => true]
+            );
         }
 
         $paymentMethods = [

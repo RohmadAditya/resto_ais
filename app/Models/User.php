@@ -12,7 +12,7 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable, SoftDeletes;
 
-    protected $table = 'users_employees';
+    protected $table = 'users';
 
     public const ROLES = [
         'owner' => 'Owner',
@@ -23,15 +23,22 @@ class User extends Authenticatable
     ];
 
     protected $fillable = [
+        'name',
+        'nama_lengkap',
+        'jabatan',
         'username',
         'email',
         'phone',
         'password',
         'role',
+        'role_id',
         'default_shift_id',
         'base_salary',
         'joined_at',
         'is_active',
+        'jumlah_ganti_password',
+        'member',
+        'profile_picture',
     ];
 
     protected $hidden = [

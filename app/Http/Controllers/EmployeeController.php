@@ -17,7 +17,7 @@ class EmployeeController extends Controller
     public function index(Request $request): View|JsonResponse
     {
         if ($request->ajax()) {
-            $query = User::with('defaultShift')->select('users_employees.*');
+            $query = User::with('defaultShift')->select('users.*');
 
             if ($request->filled('role')) {
                 $query->where('role', $request->string('role')->toString());
@@ -94,8 +94,8 @@ class EmployeeController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'username' => ['required', 'string', 'max:80', Rule::unique('users_employees', 'username')],
-            'email' => ['nullable', 'email', 'max:150', Rule::unique('users_employees', 'email')],
+            'username' => ['required', 'string', 'max:80', Rule::unique('users', 'username')],
+            'email' => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')],
             'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:6'],
             'role' => ['required', Rule::in(array_keys(User::ROLES))],
@@ -132,8 +132,8 @@ class EmployeeController extends Controller
     public function update(Request $request, User $employee): RedirectResponse
     {
         $validated = $request->validate([
-            'username' => ['required', 'string', 'max:80', Rule::unique('users_employees', 'username')->ignore($employee->id)],
-            'email' => ['nullable', 'email', 'max:150', Rule::unique('users_employees', 'email')->ignore($employee->id)],
+            'username' => ['required', 'string', 'max:80', Rule::unique('users', 'username')->ignore($employee->id)],
+            'email' => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')->ignore($employee->id)],
             'phone' => ['nullable', 'string', 'max:30'],
             'role' => ['required', Rule::in(array_keys(User::ROLES))],
             'default_shift_id' => ['nullable', 'exists:work_shifts,id'],

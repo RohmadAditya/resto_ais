@@ -6,7 +6,20 @@ use Illuminate\Database\Eloquent\Model;
 
 class RestaurantSetting extends Model
 {
+    protected $table = 'preferensi_perusahaan';
+
     protected $fillable = [
+        'coa_id',
+        'nama_perusahaan',
+        'shortname',
+        'npwp_perusahaan',
+        'no_telp_perusahaan',
+        'email_perusahaan',
+        'nama_penandatangan',
+        'alamat_perusahaan',
+        'logo_perusahaan',
+        'ttd_direktur',
+        'ttd_kabag',
         'restaurant_name',
         'logo_path',
         'address',

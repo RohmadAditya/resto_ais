@@ -9,7 +9,13 @@ use Illuminate\Support\Facades\Request;
 
 class AuditLog extends Model
 {
+    protected $table = 'log_aktifitas';
+
     protected $fillable = [
+        'nama_user',
+        'modul',
+        'tipe',
+        'payload',
         'user_id',
         'action',
         'auditable_type',
@@ -38,8 +44,14 @@ class AuditLog extends Model
         ?array $oldValues = null,
         ?array $newValues = null
     ): void {
+        $user = Auth::user();
+
         self::create([
-            'user_id' => Auth::id(),
+            'nama_user' => $user?->username ?? $user?->name ?? 'system',
+            'modul' => $model ? class_basename($model) : null,
+            'tipe' => $action,
+            'payload' => $newValues ? json_encode($newValues) : null,
+            'user_id' => $user?->id,
             'action' => $action,
             'auditable_type' => $model ? $model->getMorphClass() : null,
             'auditable_id' => $model?->getKey(),

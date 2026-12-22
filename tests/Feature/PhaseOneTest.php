@@ -132,6 +132,6 @@ class PhaseOneTest extends TestCase
         $this->actingAs($owner)->post('/master/supplier', $payload)->assertRedirect('/master/supplier');
         $this->actingAs($owner)->post('/master/supplier', $payload)->assertRedirect();
 
-        $this->assertDatabaseCount('suppliers', 3); // 2 seeded + 1 new
+        $this->assertDatabaseCount('supplier', 3); // 2 seeded + 1 new
     }
 }
