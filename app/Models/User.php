@@ -56,6 +56,26 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (User $user) {
+            if (empty($user->name)) {
+                $user->name = $user->username;
+            }
+            if (empty($user->nama_lengkap)) {
+                $user->nama_lengkap = ucfirst((string) $user->username);
+            }
+            if ($user->role && (empty($user->role_id) || $user->isDirty('role'))) {
+                $roleId = \Illuminate\Support\Facades\DB::table('roles')
+                    ->where('kode', $user->role)
+                    ->value('id');
+                if ($roleId) {
+                    $user->role_id = $roleId;
+                }
+            }
+        });
+    }
+
     public function defaultShift(): BelongsTo
     {
         return $this->belongsTo(WorkShift::class, 'default_shift_id');

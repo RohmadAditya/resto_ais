@@ -9,7 +9,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Ringkasan Performa</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Pantau metrik operasional harian {{ $setting->restaurant_name }}.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Pantau metrik operasional harian {{ $setting->nama_perusahaan }}.</p>
         </div>
         <div class="flex items-center gap-2.5">
             <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-1.5 rounded-full bg-[#5D3A1A] hover:bg-[#442911] text-white px-4 py-2 text-xs font-semibold shadow-xs transition-colors">

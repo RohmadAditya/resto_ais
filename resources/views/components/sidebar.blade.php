@@ -8,6 +8,7 @@
     $isReservasiOpen = request()->routeIs('reservasi.*');
     $isSdmOpen = request()->routeIs('absensi.*', 'payroll.*');
     $isLaporanOpen = request()->routeIs('reports.*');
+    $isAkuntansiOpen = request()->routeIs('accounting.*');
     $isMasterOpen = request()->routeIs('master.categories.*', 'master.reservation-categories.*', 'master.menus.*', 'master.suppliers.*', 'master.payment-methods.*', 'master.shifts.*');
     $isSettingOpen = request()->routeIs('settings.*', 'master.employees.*');
 @endphp
@@ -151,6 +152,24 @@
         {{-- Section Divider --}}
         @if (in_array($role, ['owner', 'supervisor', 'gudang']))
             <div class="px-3 pt-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Administrasi</div>
+        @endif
+
+        {{-- Group 6: Akuntansi --}}
+        @if (in_array($role, ['owner', 'supervisor']))
+            <div x-data="{ open: {{ $isAkuntansiOpen ? 'true' : 'false' }} }" class="pt-1">
+                <button @click="open = !open" type="button" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium transition-colors">
+                    <span class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Akuntansi</span>
+                    </span>
+                    <svg :class="open ? 'rotate-90' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+                <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
+                    <a href="{{ route('accounting.coa.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('accounting.coa.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Chart of Accounts</a>
+                    <a href="{{ route('accounting.jurnal.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('accounting.jurnal.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Jurnal Umum</a>
+                    <a href="{{ route('accounting.bukubesar.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('accounting.bukubesar.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Buku Besar</a>
+                </div>
+            </div>
         @endif
 
         {{-- Group 6: Master Data --}}

@@ -28,7 +28,7 @@ class PurchaseController extends Controller
             return DataTables::eloquent($query)
                 ->editColumn('purchase_code', fn (Purchase $p) => '<span class="font-mono text-slate-500">'.e($p->purchase_code).'</span>')
                 ->editColumn('purchase_date', fn (Purchase $p) => '<span class="tabular-nums text-slate-600">'.e($p->purchase_date->format('d/m/Y')).'</span>')
-                ->addColumn('supplier_name', fn (Purchase $p) => '<span class="font-semibold text-slate-800">'.e($p->supplier?->name ?? '-').'</span>')
+                ->addColumn('supplier_name', fn (Purchase $p) => '<span class="font-semibold text-slate-800">'.e($p->supplier?->nama_supplier ?? '-').'</span>')
                 ->addColumn('items_summary', function (Purchase $p) {
                     if ($p->items->isEmpty()) {
                         return '<span class="text-slate-400">-</span>';
@@ -79,8 +79,8 @@ class PurchaseController extends Controller
                 ->toJson();
         }
 
-        $suppliers = Supplier::orderBy('name')->get();
-        $activeSuppliers = Supplier::where('is_active', true)->orderBy('name')->get();
+        $suppliers = Supplier::orderBy('nama_supplier')->get();
+        $activeSuppliers = Supplier::where('status_aktif', true)->orderBy('nama_supplier')->get();
 
         $initialEdit = null;
         if ($request->filled('edit')) {
@@ -143,6 +143,8 @@ class PurchaseController extends Controller
             $purchase->items()->createMany($items);
 
             AuditLog::record('create_purchase', $purchase, null, $purchase->load('items')->toArray());
+
+            app(\App\Services\AccountingService::class)->postPurchase($purchase);
 
             return $purchase;
         });

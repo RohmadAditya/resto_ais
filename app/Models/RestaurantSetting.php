@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RestaurantSetting extends Model
 {
@@ -20,10 +21,6 @@ class RestaurantSetting extends Model
         'logo_perusahaan',
         'ttd_direktur',
         'ttd_kabag',
-        'restaurant_name',
-        'logo_path',
-        'address',
-        'phone',
         'receipt_footer',
         'wifi_username',
         'wifi_password',
@@ -48,12 +45,18 @@ class RestaurantSetting extends Model
         ];
     }
 
+    public function coa(): BelongsTo
+    {
+        return $this->belongsTo(Coa::class, 'coa_id');
+    }
+
     public static function current(): self
     {
         return self::firstOrCreate(
             ['id' => 1],
             [
-                'restaurant_name' => 'Bu Ais — Prasmanan & Mini Café',
+                'nama_perusahaan' => 'Bu Ais — Prasmanan & Mini Café',
+                'shortname' => 'Bu Ais',
                 'receipt_paper_width' => '80mm',
                 'pb1_rate' => 10.00,
                 'pb1_enabled' => true,

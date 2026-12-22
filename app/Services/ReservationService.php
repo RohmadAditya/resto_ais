@@ -57,6 +57,8 @@ class ReservationService
 
             AuditLog::record('reservation_payment', $payment, null, $payment->toArray());
 
+            app(AccountingService::class)->postReservationPayment($payment->load(['reservation', 'paymentMethod']));
+
             return $payment;
         });
     }
@@ -103,6 +105,8 @@ class ReservationService
             ]);
 
             AuditLog::record('reservation_refund', $refund, null, $refund->toArray());
+
+            app(AccountingService::class)->postReservationPayment($refund->load(['reservation', 'paymentMethod']));
 
             return $refund;
         });

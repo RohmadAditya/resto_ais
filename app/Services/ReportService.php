@@ -379,7 +379,7 @@ class ReportService
 
             return [
                 $p->purchase_code,
-                $p->supplier?->name ?? '-',
+                $p->supplier?->nama_supplier ?? '-',
                 $itemSummary ?: '-',
                 $p->purchase_date->format('d/m/Y'),
                 number_format((float) $p->total_cost, 0, ',', '.'),

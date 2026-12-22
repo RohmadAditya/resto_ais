@@ -170,6 +170,8 @@ class PosService
                 'grand_total' => $transaction->grand_total,
             ]);
 
+            app(AccountingService::class)->postPosSale($transaction, $paymentMethod);
+
             return $transaction;
         });
     }
@@ -247,6 +249,8 @@ class PosService
                 'status' => 'void',
                 'void_reason' => $reason,
             ]);
+
+            app(AccountingService::class)->postPosVoid($lockedTx);
 
             return $lockedTx;
         });

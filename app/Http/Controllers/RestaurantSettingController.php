@@ -22,9 +22,9 @@ class RestaurantSettingController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'restaurant_name' => ['required', 'string', 'max:150'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'address' => ['nullable', 'string'],
+            'nama_perusahaan' => ['required', 'string', 'max:255'],
+            'no_telp_perusahaan' => ['nullable', 'string', 'max:255'],
+            'alamat_perusahaan' => ['nullable', 'string'],
             'receipt_footer' => ['nullable', 'string', 'max:255'],
             'wifi_username' => ['nullable', 'string', 'max:100'],
             'wifi_password' => ['nullable', 'string', 'max:100'],
@@ -40,9 +40,9 @@ class RestaurantSettingController extends Controller
         $old = $setting->toArray();
 
         $setting->update([
-            'restaurant_name' => $validated['restaurant_name'],
-            'phone' => $validated['phone'] ?? null,
-            'address' => $validated['address'] ?? null,
+            'nama_perusahaan' => $validated['nama_perusahaan'],
+            'no_telp_perusahaan' => $validated['no_telp_perusahaan'] ?? null,
+            'alamat_perusahaan' => $validated['alamat_perusahaan'] ?? null,
             'receipt_footer' => $validated['receipt_footer'] ?? null,
             'wifi_username' => $validated['wifi_username'] ?? null,
             'wifi_password' => $validated['wifi_password'] ?? null,

@@ -146,7 +146,7 @@
             <select id="filter-supplier" class="dt-filter rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs focus:border-[#5D3A1A] focus:outline-none">
                 <option value="">Semua Supplier</option>
                 @foreach ($suppliers as $sup)
-                    <option value="{{ $sup->id }}">{{ $sup->name }}</option>
+                    <option value="{{ $sup->id }}">{{ $sup->nama_supplier }}</option>
                 @endforeach
             </select>
             <button type="button" id="filter-reset" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 text-xs font-semibold">Reset</button>
@@ -184,7 +184,7 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Supplier <span class="text-rose-500">*</span></label>
                     <select name="supplier_id" x-ref="supplierSelect" x-model="form.supplier_id" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
                         @foreach ($suppliers as $sup)
-                            <option value="{{ $sup->id }}">{{ $sup->name }}{{ !$sup->is_active ? ' (Nonaktif)' : '' }}</option>
+                            <option value="{{ $sup->id }}">{{ $sup->nama_supplier }}{{ !$sup->status_aktif ? ' (Nonaktif)' : '' }}</option>
                         @endforeach
                     </select>
                 </div>

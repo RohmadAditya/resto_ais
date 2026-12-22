@@ -53,12 +53,12 @@
         <div class="center" style="margin-bottom: 6px;">
             <img src="{{ asset('images/logo-bu-ais.jpg') }}" alt="Logo Bu Ais" style="height: 48px; width: auto; object-fit: contain; filter: grayscale(100%) contrast(140%);">
         </div>
-        <div class="center bold">{{ $setting->restaurant_name }}</div>
-        @if ($setting->address)
-            <div class="center">{{ $setting->address }}</div>
+        <div class="center bold">{{ $setting->nama_perusahaan }}</div>
+        @if ($setting->alamat_perusahaan)
+            <div class="center">{{ $setting->alamat_perusahaan }}</div>
         @endif
-        @if ($setting->phone)
-            <div class="center">Telp: {{ $setting->phone }}</div>
+        @if ($setting->no_telp_perusahaan)
+            <div class="center">Telp: {{ $setting->no_telp_perusahaan }}</div>
         @endif
 
         <div class="line"></div>

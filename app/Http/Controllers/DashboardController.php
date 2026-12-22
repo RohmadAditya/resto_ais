@@ -32,7 +32,7 @@ class DashboardController extends Controller
         $activeMenuCount = MenuItem::where('is_active', true)->count();
         $activeStaffCount = User::where('is_active', true)->count();
         $activePaymentMethods = PaymentMethod::where('is_active', true)->orderBy('sort_order')->get();
-        $activeSuppliersCount = Supplier::where('is_active', true)->count();
+        $activeSuppliersCount = Supplier::where('status_aktif', true)->count();
         $setting = RestaurantSetting::current();
 
         $todayPosOmzet = (float) PosTransaction::whereDate('created_at', today())

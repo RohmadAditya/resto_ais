@@ -123,9 +123,9 @@ class PhaseOneTest extends TestCase
         $owner = User::where('username', 'owner')->firstOrFail();
 
         $payload = [
-            'name' => 'Supplier Anti Duplikat',
+            'nama_supplier' => 'Supplier Anti Duplikat',
             'pic_name' => 'Pak Adi',
-            'is_active' => 1,
+            'status_aktif' => 1,
             '_idempotency_key' => 'idem-supplier-999',
         ];
 

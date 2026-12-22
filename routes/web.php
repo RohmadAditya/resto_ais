@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountingController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
@@ -180,7 +181,16 @@ Route::middleware(['auth', 'role'])->group(function () {
         });
     });
 
-    // 8. Pengaturan Resto (Khusus Owner)
+    // 8. Akuntansi (Owner, Supervisor)
+    Route::middleware('role:owner,supervisor')->prefix('akuntansi')->name('accounting.')->group(function () {
+        Route::get('/coa', [AccountingController::class, 'coaIndex'])->name('coa.index');
+        Route::post('/coa', [AccountingController::class, 'coaStore'])->middleware('idempotent')->name('coa.store');
+        Route::put('/coa/{coa}', [AccountingController::class, 'coaUpdate'])->middleware('idempotent')->name('coa.update');
+        Route::get('/jurnal-umum', [AccountingController::class, 'jurnalIndex'])->name('jurnal.index');
+        Route::get('/buku-besar', [AccountingController::class, 'bukuBesarIndex'])->name('bukubesar.index');
+    });
+
+    // 9. Pengaturan Resto (Khusus Owner)
     Route::middleware('role:owner')->prefix('pengaturan')->name('settings.')->group(function () {
         Route::get('/resto', [RestaurantSettingController::class, 'edit'])->name('resto.edit');
         Route::put('/resto', [RestaurantSettingController::class, 'update'])->middleware('idempotent')->name('resto.update');

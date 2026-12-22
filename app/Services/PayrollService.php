@@ -122,6 +122,8 @@ class PayrollService
 
             AuditLog::record('finalize_payroll', $locked, ['status' => 'draft'], ['status' => 'final']);
 
+            app(AccountingService::class)->postPayroll($locked);
+
             return $locked;
         });
     }

@@ -16,19 +16,21 @@
         action: @js(route('master.suppliers.store')),
         deleteAction: '',
         form: {
-            name: '',
+            nama_supplier: '',
+            kode_supplier: '',
             pic_name: '',
             phone: '',
-            commodity_category: '',
-            address: '',
-            is_active: true,
+            email_supplier: '',
+            kategori_supplier: '',
+            alamat_supplier: '',
+            status_aktif: true,
         },
         openCreate() {
             this.mode = 'create';
             this.title = 'Tambah Supplier';
             this.action = @js(route('master.suppliers.store'));
             this.deleteAction = '';
-            this.form = { name: '', pic_name: '', phone: '', commodity_category: '', address: '', is_active: true };
+            this.form = { nama_supplier: '', kode_supplier: '', pic_name: '', phone: '', email_supplier: '', kategori_supplier: '', alamat_supplier: '', status_aktif: true };
             this.open = true;
             this.$nextTick(() => window.resetModalFormState(this.$refs.modalForm));
         },
@@ -38,12 +40,14 @@
             this.action = payload.action;
             this.deleteAction = payload.deleteAction || '';
             this.form = {
-                name: payload.data.name ?? '',
+                nama_supplier: payload.data.nama_supplier ?? '',
+                kode_supplier: payload.data.kode_supplier ?? '',
                 pic_name: payload.data.pic_name ?? '',
                 phone: payload.data.phone ?? '',
-                commodity_category: payload.data.commodity_category ?? '',
-                address: payload.data.address ?? '',
-                is_active: Boolean(payload.data.is_active),
+                email_supplier: payload.data.email_supplier ?? '',
+                kategori_supplier: payload.data.kategori_supplier ?? '',
+                alamat_supplier: payload.data.alamat_supplier ?? '',
+                status_aktif: Boolean(payload.data.status_aktif),
             };
             this.open = true;
             this.$nextTick(() => window.resetModalFormState(this.$refs.modalForm));
@@ -55,12 +59,14 @@
                 this.action = @js(old('_modal_action', route('master.suppliers.store')));
                 this.deleteAction = @js(old('_modal_delete_action', ''));
                 this.form = {
-                    name: @js(old('name', '')),
+                    nama_supplier: @js(old('nama_supplier', '')),
+                    kode_supplier: @js(old('kode_supplier', '')),
                     pic_name: @js(old('pic_name', '')),
                     phone: @js(old('phone', '')),
-                    commodity_category: @js(old('commodity_category', '')),
-                    address: @js(old('address', '')),
-                    is_active: @js((bool) old('is_active', false)),
+                    email_supplier: @js(old('email_supplier', '')),
+                    kategori_supplier: @js(old('kategori_supplier', '')),
+                    alamat_supplier: @js(old('alamat_supplier', '')),
+                    status_aktif: @js((bool) old('status_aktif', false)),
                 };
                 this.open = true;
             @elseif ($initialEdit)
@@ -118,9 +124,15 @@
             <input type="hidden" name="_modal_action" :value="action">
             <input type="hidden" name="_modal_delete_action" :value="deleteAction">
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan / Rekanan <span class="text-rose-500">*</span></label>
-                <input type="text" name="name" x-model="form.name" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan / Rekanan <span class="text-rose-500">*</span></label>
+                    <input type="text" name="nama_supplier" x-model="form.nama_supplier" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Supplier</label>
+                    <input type="text" name="kode_supplier" x-model="form.kode_supplier" placeholder="Otomatis" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -132,16 +144,22 @@
                     <input type="text" name="phone" x-model="form.phone" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
                 </div>
             </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Klasifikasi Komoditas</label>
-                <input type="text" name="commodity_category" x-model="form.commodity_category" placeholder="Misal: Daging & Ayam, Sayuran, Minuman" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email Supplier</label>
+                    <input type="email" name="email_supplier" x-model="form.email_supplier" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori / Komoditas</label>
+                    <input type="text" name="kategori_supplier" x-model="form.kategori_supplier" placeholder="Misal: Daging & Ayam, Sayuran" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none">
+                </div>
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Fisik</label>
-                <textarea name="address" rows="3" x-model="form.address" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none"></textarea>
+                <textarea name="alamat_supplier" rows="3" x-model="form.alamat_supplier" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#5D3A1A] focus:outline-none"></textarea>
             </div>
             <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                <input type="checkbox" name="is_active" value="1" x-model="form.is_active" class="rounded border-slate-300 text-[#5D3A1A]">
+                <input type="checkbox" name="status_aktif" value="1" x-model="form.status_aktif" class="rounded border-slate-300 text-[#5D3A1A]">
                 <span>Supplier Aktif</span>
             </label>
 
@@ -168,17 +186,17 @@ document.addEventListener('DOMContentLoaded', () => {
             d.status = document.getElementById('filter-status').value;
         },
         columns: [
-            { data: 'name', name: 'name' },
+            { data: 'nama_supplier', name: 'nama_supplier' },
             { data: 'pic_name', name: 'pic_name' },
             { data: 'phone', name: 'phone' },
-            { data: 'commodity_category', name: 'commodity_category' },
-            { data: 'is_active', name: 'is_active', searchable: false },
+            { data: 'kategori_supplier', name: 'kategori_supplier' },
+            { data: 'status_aktif', name: 'status_aktif', searchable: false },
             { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-right' },
         ],
     });
     window.bindDataTableFilters(table, '.dt-filter', '#filter-reset');
 
-    document.addEventListener('click', (e) => {
+    document.querySelector('#suppliers-table').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-open-edit]');
         if (!btn) return;
         window.dispatchEvent(new CustomEvent('open-supplier-edit', { detail: JSON.parse(btn.dataset.openEdit) }));

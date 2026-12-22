@@ -23,8 +23,8 @@
             <div class="flex items-center gap-3">
                 <img src="{{ asset('images/logo-bu-ais.jpg') }}" alt="Logo Bu Ais" class="w-12 h-12 rounded-xl object-contain bg-white border border-slate-100 shrink-0">
                 <div>
-                    <h1 class="text-xl font-bold text-[#5D3A1A]">{{ $setting->restaurant_name }}</h1>
-                    <p class="text-xs text-slate-500 mt-0.5">{{ $setting->address ?? 'Outlet Pusat' }}</p>
+                    <h1 class="text-xl font-bold text-[#5D3A1A]">{{ $setting->nama_perusahaan }}</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $setting->alamat_perusahaan ?? 'Outlet Pusat' }}</p>
                 </div>
             </div>
             <div class="text-right">

@@ -17,7 +17,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(TipeCoaSeeder::class);
+        $this->call([
+            TipeCoaSeeder::class,
+            CoaSeeder::class,
+        ]);
 
         $roleIds = [];
         $roles = [
@@ -155,12 +158,12 @@ class DatabaseSeeder extends Seeder
         }
 
         Supplier::firstOrCreate(
-            ['name' => 'UD Sumber Pangan Segar'],
-            ['pic_name' => 'Pak Hendra', 'phone' => '081398765432', 'address' => 'Pasar Induk Blok C-12', 'commodity_category' => 'Daging & Ayam', 'is_active' => true]
+            ['nama_supplier' => 'UD Sumber Pangan Segar'],
+            ['kode_supplier' => 'SUP-0001', 'pic_name' => 'Pak Hendra', 'phone' => '081398765432', 'alamat_supplier' => 'Pasar Induk Blok C-12', 'kategori_supplier' => 'Daging & Ayam', 'status_aktif' => true]
         );
         Supplier::firstOrCreate(
-            ['name' => 'Tani Makmur Sayur'],
-            ['pic_name' => 'Bu Sari', 'phone' => '081311223344', 'address' => 'Jl. Kebun Raya No. 45', 'commodity_category' => 'Sayuran & Bumbu', 'is_active' => true]
+            ['nama_supplier' => 'Tani Makmur Sayur'],
+            ['kode_supplier' => 'SUP-0002', 'pic_name' => 'Bu Sari', 'phone' => '081311223344', 'alamat_supplier' => 'Jl. Kebun Raya No. 45', 'kategori_supplier' => 'Sayuran & Bumbu', 'status_aktif' => true]
         );
 
         $payrollComponents = [
