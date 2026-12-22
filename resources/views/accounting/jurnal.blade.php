@@ -4,10 +4,39 @@
 @section('breadcrumb', 'Akuntansi / Jurnal Umum')
 
 @section('content')
-<div class="space-y-5">
-    <div>
-        <h1 class="text-2xl font-bold text-slate-900">Jurnal Umum</h1>
-        <p class="text-sm text-slate-500 mt-0.5">Entri jurnal double-entry otomatis dari transaksi POS, Pembelian, Reservasi, dan Payroll.</p>
+<div
+    class="space-y-5"
+    x-data="{
+        open: @js($errors->any()),
+        lines: [
+            { coa_id: '', debit: 0, kredit: 0, catatan: '' },
+            { coa_id: '', debit: 0, kredit: 0, catatan: '' },
+        ],
+        addLine() {
+            this.lines.push({ coa_id: '', debit: 0, kredit: 0, catatan: '' });
+        },
+        removeLine(i) {
+            if (this.lines.length > 2) this.lines.splice(i, 1);
+        },
+        get sumDebit() {
+            return this.lines.reduce((s, r) => s + (parseFloat(r.debit) || 0), 0);
+        },
+        get sumKredit() {
+            return this.lines.reduce((s, r) => s + (parseFloat(r.kredit) || 0), 0);
+        },
+        get isBalanced() {
+            return this.sumDebit > 0 && Math.abs(this.sumDebit - this.sumKredit) < 0.01;
+        }
+    }"
+>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Jurnal Umum</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Entri jurnal double-entry otomatis maupun input manual.</p>
+        </div>
+        <button type="button" @click="open = true" class="inline-flex items-center justify-center rounded-full bg-[#5D3A1A] hover:bg-[#442911] text-white px-5 py-2.5 text-xs font-semibold transition-colors cursor-pointer">
+            + Input Jurnal Manual
+        </button>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
@@ -69,5 +98,65 @@
 
         {{ $journals->links() }}
     </div>
+
+    <x-form-modal show="open" title-expr="'Input Jurnal Umum Manual'" max-width="3xl">
+        <form method="POST" action="{{ route('accounting.jurnal.store') }}" class="space-y-4">
+            @csrf
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal <span class="text-rose-500">*</span></label>
+                    <input type="date" name="tanggal" value="{{ old('tanggal', now()->toDateString()) }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">No. Jurnal (Opsional)</label>
+                    <input type="text" name="nomer" value="{{ old('nomer') }}" placeholder="Otomatis jika dikosongkan" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan <span class="text-rose-500">*</span></label>
+                <input type="text" name="keterangan" value="{{ old('keterangan') }}" required placeholder="Misal: Setoran modal awal pemilik" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm">
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-semibold text-slate-700">Baris Akun (Debit = Kredit)</label>
+                    <button type="button" @click="addLine()" class="text-xs font-semibold text-[#5D3A1A] hover:underline cursor-pointer">+ Tambah Baris</button>
+                </div>
+
+                <template x-for="(line, idx) in lines" :key="idx">
+                    <div class="grid grid-cols-12 gap-2 items-center">
+                        <div class="col-span-5">
+                            <select :name="'lines[' + idx + '][coa_id]'" x-model="line.coa_id" required class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs">
+                                <option value="">— Pilih Akun COA —</option>
+                                @foreach ($postableCoas as $coa)
+                                    <option value="{{ $coa->id }}">{{ $coa->kode }} — {{ $coa->nama }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-span-3">
+                            <input type="number" step="0.01" min="0" :name="'lines[' + idx + '][debit]'" x-model="line.debit" placeholder="Debit" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs text-right tabular-nums">
+                        </div>
+                        <div class="col-span-3">
+                            <input type="number" step="0.01" min="0" :name="'lines[' + idx + '][kredit]'" x-model="line.kredit" placeholder="Kredit" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs text-right tabular-nums">
+                        </div>
+                        <div class="col-span-1 text-right">
+                            <button type="button" @click="removeLine(idx)" x-show="lines.length > 2" class="text-rose-500 hover:text-rose-700 text-sm font-bold cursor-pointer">&times;</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="rounded-xl p-3 text-xs flex items-center justify-between" :class="isBalanced ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'">
+                <span>Debit: <strong class="tabular-nums" x-text="'Rp ' + sumDebit.toLocaleString('id-ID')"></strong></span>
+                <span>Kredit: <strong class="tabular-nums" x-text="'Rp ' + sumKredit.toLocaleString('id-ID')"></strong></span>
+                <span class="font-semibold" x-text="isBalanced ? 'Seimbang' : 'Belum Seimbang'"></span>
+            </div>
+
+            <div class="pt-2 flex justify-end gap-2">
+                <button type="button" @click="open = false" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 cursor-pointer">Batal</button>
+                <button type="submit" :disabled="!isBalanced" :class="!isBalanced ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#442911] cursor-pointer'" class="rounded-xl bg-[#5D3A1A] text-white px-5 py-2 text-sm font-semibold">Simpan &amp; Posting</button>
+            </div>
+        </form>
+    </x-form-modal>
 </div>
 @endsection

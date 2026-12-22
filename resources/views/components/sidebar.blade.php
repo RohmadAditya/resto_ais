@@ -144,7 +144,7 @@
                     <svg :class="open ? 'rotate-90' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
                 <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
-                    <a href="{{ route('reports.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('reports.index') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pusat Laporan</a>
+                    <a href="{{ route('reports.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('reports.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Pusat Laporan</a>
                 </div>
             </div>
         @endif
@@ -167,7 +167,8 @@
                 <div x-show="open" x-cloak class="mt-1 pl-9 pr-2 space-y-1">
                     <a href="{{ route('accounting.coa.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('accounting.coa.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Chart of Accounts</a>
                     <a href="{{ route('accounting.jurnal.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('accounting.jurnal.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Jurnal Umum</a>
-                    <a href="{{ route('accounting.bukubesar.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('accounting.bukubesar.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Buku Besar</a>
+                    <a href="{{ route('accounting.kasbank-penerimaan.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('accounting.kasbank-penerimaan.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Kasbank Penerimaan</a>
+                    <a href="{{ route('accounting.kasbank-pembayaran.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('accounting.kasbank-pembayaran.*') ? 'bg-amber-50 text-[#5D3A1A] font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">Kasbank Pembayaran</a>
                 </div>
             </div>
         @endif

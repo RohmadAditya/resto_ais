@@ -51,8 +51,13 @@
                     'start_date' => $range['start_str'],
                     'end_date' => $range['end_str'],
                 ];
+                $cardUrl = match ($card['slug']) {
+                    'laba-rugi' => route('reports.laba-rugi', ['dari' => $range['start_str'], 'sampai' => $range['end_str']]),
+                    'neraca' => route('reports.neraca', ['sampai' => $range['end_str']]),
+                    default => route('reports.show', $detailParams),
+                };
             @endphp
-            <a href="{{ route('reports.show', $detailParams) }}"
+            <a href="{{ $cardUrl }}"
                class="group relative overflow-hidden rounded-2xl p-6 transition-all border {{ $isHero ? 'bg-[#5D3A1A] border-[#5D3A1A] text-white shadow-md hover:bg-[#442911]' : 'bg-white border-slate-200/80 text-slate-900 shadow-2xs hover:border-[#5D3A1A]' }}">
                 @if ($isHero)
                     <div class="absolute -right-8 -bottom-10 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>

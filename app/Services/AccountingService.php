@@ -6,6 +6,8 @@ use App\Models\BukuBesar;
 use App\Models\Coa;
 use App\Models\JurnalUmum;
 use App\Models\JurnalUmumRinci;
+use App\Models\KasbankPembayaran;
+use App\Models\KasbankPenerimaan;
 use App\Models\PaymentMethod;
 use App\Models\PayrollRecord;
 use App\Models\PosTransaction;
@@ -283,5 +285,200 @@ class AccountingService
                 ['coa_id' => $kasCoa, 'debit' => 0, 'kredit' => (float) $payroll->net_salary, 'catatan' => "Pembayaran Gaji {$periode}"],
             ]
         );
+    }
+
+    public function postKasbankPenerimaan(KasbankPenerimaan $trx): ?JurnalUmum
+    {
+        $trx->loadMissing('rinci');
+        $lines = [
+            ['coa_id' => $trx->coa_id, 'debit' => (float) $trx->total, 'kredit' => 0, 'catatan' => $trx->keterangan ?: "Penerimaan {$trx->nomer}"],
+        ];
+
+        foreach ($trx->rinci as $item) {
+            $lines[] = [
+                'coa_id' => $item->coa_id,
+                'debit' => 0,
+                'kredit' => (float) $item->nominal,
+                'catatan' => $item->catatan ?: $trx->keterangan ?: "Penerimaan {$trx->nomer}",
+            ];
+        }
+
+        return $this->postJournal(
+            'JU-'.$trx->nomer,
+            $trx->tanggal,
+            'kasbank_penerimaan',
+            $trx->id,
+            $trx->keterangan ?: "Kasbank Penerimaan {$trx->nomer}",
+            $lines
+        );
+    }
+
+    public function postKasbankPembayaran(KasbankPembayaran $trx): ?JurnalUmum
+    {
+        $trx->loadMissing('rinci');
+        $lines = [];
+
+        foreach ($trx->rinci as $item) {
+            $lines[] = [
+                'coa_id' => $item->coa_id,
+                'debit' => (float) $item->nominal,
+                'kredit' => 0,
+                'catatan' => $item->catatan ?: $trx->keterangan ?: "Pembayaran {$trx->nomer}",
+            ];
+        }
+
+        $lines[] = [
+            'coa_id' => $trx->coa_id,
+            'debit' => 0,
+            'kredit' => (float) $trx->total,
+            'catatan' => $trx->keterangan ?: "Pembayaran {$trx->nomer}",
+        ];
+
+        return $this->postJournal(
+            'JU-'.$trx->nomer,
+            $trx->tanggal,
+            'kasbank_pembayaran',
+            $trx->id,
+            $trx->keterangan ?: "Kasbank Pembayaran {$trx->nomer}",
+            $lines
+        );
+    }
+
+    /**
+     * Agregasi mutasi bukubesar per COA id.
+     *
+     * @return array<int, array{debit: float, kredit: float}>
+     */
+    protected function aggregateLedger(?string $dari = null, ?string $sampai = null): array
+    {
+        $query = DB::table('bukubesar')
+            ->select(
+                'coa_id',
+                DB::raw("SUM(CASE WHEN tipe_mutasi = 'debit' THEN nominal ELSE 0 END) AS total_debit"),
+                DB::raw("SUM(CASE WHEN tipe_mutasi = 'kredit' THEN nominal ELSE 0 END) AS total_kredit")
+            )
+            ->groupBy('coa_id');
+
+        if ($dari) {
+            $query->whereDate('tanggal', '>=', $dari);
+        }
+        if ($sampai) {
+            $query->whereDate('tanggal', '<=', $sampai);
+        }
+
+        $map = [];
+        foreach ($query->get() as $row) {
+            $map[$row->coa_id] = [
+                'debit' => (float) $row->total_debit,
+                'kredit' => (float) $row->total_kredit,
+            ];
+        }
+
+        return $map;
+    }
+
+    /**
+     * Laporan Laba Rugi dari bukubesar berdasarkan rentang tanggal.
+     */
+    public function getIncomeStatement(string $dari, string $sampai): array
+    {
+        $ledger = $this->aggregateLedger($dari, $sampai);
+        $coas = Coa::where('is_postable', true)->orderBy('kode')->get();
+
+        $pendapatan = [];
+        $hpp = [];
+        $beban = [];
+
+        foreach ($coas as $coa) {
+            $mutasi = $ledger[$coa->id] ?? ['debit' => 0.0, 'kredit' => 0.0];
+            $tipe = strtolower((string) $coa->tipe_coa);
+
+            if (str_contains($tipe, 'pendapatan')) {
+                $saldo = $mutasi['kredit'] - $mutasi['debit'];
+                if (abs($saldo) > 0.001) {
+                    $pendapatan[] = ['kode' => $coa->kode, 'nama' => $coa->nama, 'saldo' => $saldo];
+                }
+            } elseif (str_contains($tipe, 'pokok penjualan') || $tipe === 'hpp') {
+                $saldo = $mutasi['debit'] - $mutasi['kredit'];
+                if (abs($saldo) > 0.001) {
+                    $hpp[] = ['kode' => $coa->kode, 'nama' => $coa->nama, 'saldo' => $saldo];
+                }
+            } elseif (str_contains($tipe, 'beban')) {
+                $saldo = $mutasi['debit'] - $mutasi['kredit'];
+                if (abs($saldo) > 0.001) {
+                    $beban[] = ['kode' => $coa->kode, 'nama' => $coa->nama, 'saldo' => $saldo];
+                }
+            }
+        }
+
+        $totalPendapatan = array_sum(array_column($pendapatan, 'saldo'));
+        $totalHpp = array_sum(array_column($hpp, 'saldo'));
+        $labaKotor = $totalPendapatan - $totalHpp;
+        $totalBeban = array_sum(array_column($beban, 'saldo'));
+        $labaBersih = $labaKotor - $totalBeban;
+
+        return compact('pendapatan', 'hpp', 'beban', 'totalPendapatan', 'totalHpp', 'labaKotor', 'totalBeban', 'labaBersih');
+    }
+
+    /**
+     * Laporan Neraca dari bukubesar sampai tanggal cutoff.
+     */
+    public function getBalanceSheet(string $sampai): array
+    {
+        $ledger = $this->aggregateLedger(null, $sampai);
+        $coas = Coa::where('is_postable', true)->orderBy('kode')->get();
+
+        $aset = [];
+        $liabilitas = [];
+        $ekuitas = [];
+        $labaBerjalan = 0.0;
+
+        foreach ($coas as $coa) {
+            $mutasi = $ledger[$coa->id] ?? ['debit' => 0.0, 'kredit' => 0.0];
+            $tipe = strtolower((string) $coa->tipe_coa);
+
+            if (
+                str_contains($tipe, 'kasbank') ||
+                str_contains($tipe, 'piutang') ||
+                str_contains($tipe, 'persediaan') ||
+                str_contains($tipe, 'aktiva') ||
+                str_contains($tipe, 'aset') ||
+                str_contains($tipe, 'akumulasi penyusutan')
+            ) {
+                $saldo = $mutasi['debit'] - $mutasi['kredit'];
+                if (abs($saldo) > 0.001) {
+                    $aset[] = ['kode' => $coa->kode, 'nama' => $coa->nama, 'saldo' => $saldo];
+                }
+            } elseif (
+                str_contains($tipe, 'hutang') ||
+                str_contains($tipe, 'utang') ||
+                str_contains($tipe, 'liabilitas')
+            ) {
+                $saldo = $mutasi['kredit'] - $mutasi['debit'];
+                if (abs($saldo) > 0.001) {
+                    $liabilitas[] = ['kode' => $coa->kode, 'nama' => $coa->nama, 'saldo' => $saldo];
+                }
+            } elseif (str_contains($tipe, 'ekuitas')) {
+                $saldo = $mutasi['kredit'] - $mutasi['debit'];
+                if (abs($saldo) > 0.001) {
+                    $ekuitas[] = ['kode' => $coa->kode, 'nama' => $coa->nama, 'saldo' => $saldo];
+                }
+            } elseif (str_contains($tipe, 'pendapatan')) {
+                $labaBerjalan += ($mutasi['kredit'] - $mutasi['debit']);
+            } elseif (str_contains($tipe, 'beban') || str_contains($tipe, 'pokok penjualan')) {
+                $labaBerjalan -= ($mutasi['debit'] - $mutasi['kredit']);
+            }
+        }
+
+        if (abs($labaBerjalan) > 0.001) {
+            $ekuitas[] = ['kode' => '3-9999', 'nama' => 'Laba / (Rugi) Periode Berjalan', 'saldo' => $labaBerjalan];
+        }
+
+        $totalAset = array_sum(array_column($aset, 'saldo'));
+        $totalLiabilitas = array_sum(array_column($liabilitas, 'saldo'));
+        $totalEkuitas = array_sum(array_column($ekuitas, 'saldo'));
+        $totalPasiva = $totalLiabilitas + $totalEkuitas;
+
+        return compact('aset', 'liabilitas', 'ekuitas', 'totalAset', 'totalLiabilitas', 'totalEkuitas', 'totalPasiva', 'labaBerjalan');
     }
 }

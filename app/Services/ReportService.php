@@ -18,12 +18,14 @@ class ReportService
 {
     public const OWNER_ONLY_SLUGS = [
         'laba-rugi',
+        'neraca',
         'arus-kas',
         'absensi-payroll',
     ];
 
     public const ALL_SLUGS = [
         'laba-rugi',
+        'neraca',
         'arus-kas',
         'penjualan-pos',
         'reservasi-event',
@@ -160,25 +162,39 @@ class ReportService
                 ->count();
             $attendanceRate = min(100, round(($presentCount / ($activeStaff * $daysInRange)) * 100, 1));
 
-            // 1. Laba Rugi
-            $totalRevenue = $posOmzet + $eventNetIn;
-            $totalExpense = $purchaseTotal + $payrollTotal + $wasteLoss;
-            $netProfit = $totalRevenue - $totalExpense;
-            $margin = $totalRevenue > 0 ? round(($netProfit / $totalRevenue) * 100, 1) : 0;
+            $accounting = app(AccountingService::class);
+            $income = $accounting->getIncomeStatement($start->format('Y-m-d'), $end->format('Y-m-d'));
+            $balance = $accounting->getBalanceSheet($end->format('Y-m-d'));
+
+            // 1. Laba Rugi (dari Buku Besar)
+            $netProfit = $income['labaBersih'];
+            $margin = $income['totalPendapatan'] > 0 ? round(($netProfit / $income['totalPendapatan']) * 100, 1) : 0;
 
             // 2. Arus Kas
             $cashIn = $posOmzet + $eventCashIn;
             $cashOut = $purchaseTotal + $payrollTotal + $eventRefundOut;
             $netCashFlow = $cashIn - $cashOut;
 
+            // Neraca (dari Buku Besar)
+            $isBalanced = abs($balance['totalAset'] - $balance['totalPasiva']) < 0.01;
+
             $ownerCards = [
                 'laba-rugi' => [
                     'slug' => 'laba-rugi',
                     'title' => 'Laba Rugi (Profit & Loss)',
-                    'subtitle' => 'Pendapatan POS & Event dikurangi beban operasional',
+                    'subtitle' => 'Pendapatan, HPP & beban dari Buku Besar',
                     'kpi_main' => 'Rp '.number_format($netProfit, 0, ',', '.'),
                     'kpi_sub' => "Margin Laba: {$margin}%",
                     'accent' => 'bg-[#5D3A1A] text-white',
+                    'owner_only' => true,
+                ],
+                'neraca' => [
+                    'slug' => 'neraca',
+                    'title' => 'Neraca (Balance Sheet)',
+                    'subtitle' => 'Posisi aset, liabilitas & ekuitas dari Buku Besar',
+                    'kpi_main' => 'Rp '.number_format($balance['totalAset'], 0, ',', '.'),
+                    'kpi_sub' => $isBalanced ? 'Neraca Seimbang' : 'Selisih: Rp '.number_format($balance['totalAset'] - $balance['totalPasiva'], 0, ',', '.'),
+                    'accent' => $isBalanced ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700',
                     'owner_only' => true,
                 ],
                 'arus-kas' => [
@@ -203,6 +219,7 @@ class ReportService
 
             return [
                 $ownerCards['laba-rugi'],
+                $ownerCards['neraca'],
                 $ownerCards['arus-kas'],
                 $cards['penjualan-pos'],
                 $cards['reservasi-event'],

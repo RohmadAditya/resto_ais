@@ -115,6 +115,10 @@ Route::middleware(['auth', 'role'])->group(function () {
     // 6. Laporan & Keuangan (Fase 5 — Pusat Laporan Grid Card)
     Route::middleware('role:owner,supervisor')->prefix('pusat-laporan')->name('reports.')->group(function () {
         Route::get('/', [\App\Http\Controllers\ReportController::class, 'index'])->name('index');
+        Route::middleware('role:owner')->group(function () {
+            Route::get('/laba-rugi', [AccountingController::class, 'labaRugiIndex'])->name('laba-rugi');
+            Route::get('/neraca', [AccountingController::class, 'neracaIndex'])->name('neraca');
+        });
         Route::get('/{slug}', [\App\Http\Controllers\ReportController::class, 'show'])->name('show');
         Route::get('/{slug}/ekspor', [\App\Http\Controllers\ReportController::class, 'export'])->name('export');
     });
@@ -186,8 +190,15 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::get('/coa', [AccountingController::class, 'coaIndex'])->name('coa.index');
         Route::post('/coa', [AccountingController::class, 'coaStore'])->middleware('idempotent')->name('coa.store');
         Route::put('/coa/{coa}', [AccountingController::class, 'coaUpdate'])->middleware('idempotent')->name('coa.update');
+
         Route::get('/jurnal-umum', [AccountingController::class, 'jurnalIndex'])->name('jurnal.index');
-        Route::get('/buku-besar', [AccountingController::class, 'bukuBesarIndex'])->name('bukubesar.index');
+        Route::post('/jurnal-umum', [AccountingController::class, 'jurnalStore'])->middleware('idempotent')->name('jurnal.store');
+
+        Route::get('/kasbank-penerimaan', [AccountingController::class, 'kasbankPenerimaanIndex'])->name('kasbank-penerimaan.index');
+        Route::post('/kasbank-penerimaan', [AccountingController::class, 'kasbankPenerimaanStore'])->middleware('idempotent')->name('kasbank-penerimaan.store');
+
+        Route::get('/kasbank-pembayaran', [AccountingController::class, 'kasbankPembayaranIndex'])->name('kasbank-pembayaran.index');
+        Route::post('/kasbank-pembayaran', [AccountingController::class, 'kasbankPembayaranStore'])->middleware('idempotent')->name('kasbank-pembayaran.store');
     });
 
     // 9. Pengaturan Resto (Khusus Owner)
